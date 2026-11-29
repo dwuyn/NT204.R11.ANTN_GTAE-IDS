@@ -25,6 +25,8 @@
 \newcommand{\reporttype}[1]{\renewcommand{\@reporttype}{#1}}
 \newcommand{\@coursename}{}
 \newcommand{\coursename}[1]{\renewcommand{\@coursename}{#1}}
+\newcommand{\@repourl}{}
+\newcommand{\repourl}[1]{\renewcommand{\@repourl}{#1}}
 \newcommand{\@stumajor}{}
 \newcommand{\stumajor}[1]{\renewcommand{\@stumajor}{#1}}
 \renewcommand{\@title}{}
@@ -123,6 +125,7 @@
   \vfill
   \mdseries
   \begin{center}
+    {\normalsize Mã nguồn: \url{\@repourl}}\\[2mm]
     \uppercase{\@reportplace, \@reporttime}
   \end{center}
   \normalsize

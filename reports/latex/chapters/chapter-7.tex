@@ -149,23 +149,6 @@ Cổng không đạt ở cả hai điều kiện, nên P4b (node features) khôn
 mang thông tin; gộp IP làm mất tín hiệu và tạo hub dày (node test $24.030\to2.437$), không
 phải nút thắt phân mảnh.
 
-\section{Hướng khác và khuyến nghị}
-
-Các hướng chưa làm, xếp theo mức độ nhắm vào nút thắt:
-
-\begin{itemize}[leftmargin=*]
-  \item \textbf{P5:} masked reconstruction (GraphMAE) để buộc mô hình dùng ngữ cảnh thay vì
-  sao chép đặc trưng cạnh.
-  \item \textbf{Online conformal:} calibration theo cửa sổ trượt để khôi phục exchangeability
-  khi phân phối trôi.
-  \item \textbf{Thêm thông tin:} payload/thống kê luồng hoặc node features; đây là hướng có
-  khả năng vượt trần $0{,}7$ AUROC, nhưng thay đổi bản chất đầu vào.
-\end{itemize}
-
-Khuyến nghị: giữ A là cải thiện chính, B là công cụ chọn điểm vận hành; không đầu tư thêm vào
-kiến trúc attention/PE vì trần biểu diễn đã rõ. Nếu cần một hướng nghiên cứu tiếp, P5 hoặc
-payload features có kỳ vọng cao hơn P4b.
-
 \section{Tóm tắt chương}
 
 A tăng AUROC $+0{,}09$ và TPR@6,56 lên $20{,}34\%$; B kiểm soát FPR nhưng chỉ cải thiện quyết
