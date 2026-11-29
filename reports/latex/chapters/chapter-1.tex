@@ -70,7 +70,7 @@ vector $50p$. Địa chỉ IP, port và protocol bị loại bỏ để tránh r
 
 \subsection{Self-attention trên cạnh}
 
-Với biểu diễn cạnh $h_e^{(\ell)}$, layer $\ell$ tính:
+Với biểu diễn cạnh $h_e^{(\ell)}$, layer $\ell$ dùng self-attention \cite{vaswani2017} tính:
 
 \begin{align}
   q_e &= W_Q h_e, \quad k_e = W_K h_e, \quad v_e = W_V h_e, \\
@@ -85,7 +85,7 @@ bài báo, mỗi head có chiều $d_k=d$ và $d$ là bottleneck; decoder là ML
 
 \subsection{Laplacian positional encoding}
 
-LapPE cung cấp thông tin toàn cục về vị trí của nút trong đồ thị. Với ma trận Laplacian
+LapPE \cite{dwivedi2021} cung cấp thông tin toàn cục về vị trí của nút trong đồ thị. Với ma trận Laplacian
 $L=D-A$, vector riêng nhỏ nhất $u_1,\ldots,u_k$ được dùng làm node PE; edge PE là tổng
 $\phi_u+\phi_v$ của hai endpoint. Trong cài đặt, $k=8$ và vector khởi tạo ARPACK được seed
 để tái lập.
@@ -120,7 +120,7 @@ Bài báo mô tả majority voting nhưng code công khai dùng OR ($\ge1/4$); �
 
 \section{Conformal prediction và early-exit}
 
-Với một điểm calibration benign, conformal p-value của mẫu mới là
+Với một điểm calibration benign, conformal p-value \cite{conformal2021} của mẫu mới là
 \begin{equation}
   p(x) = \frac{1 + \#\{i: s_i \ge s(x)\}}{n+1},
 \end{equation}
