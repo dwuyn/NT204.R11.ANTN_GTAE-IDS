@@ -34,6 +34,5 @@ docs/WORK_PLAN.md
 docs/REMAINING_PLAN.md
 docs/DECISIONS.md
 docs/DEMO_SCRIPT.md
-
-# third-party reference PDFs (downloaded, not redistributed)
-docs/related/
+docs/DATA_ACQUISITION.md
+docs/REPRO_AUDIT.md
