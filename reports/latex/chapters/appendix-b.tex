@@ -18,8 +18,28 @@ Paper & 33.228 & 40.744 & 5.000 & 6.451 & 1.468 & 1.764 \\
 \end{tabular}
 \end{table}
 
-Thiếu 3.187 cạnh do hai lớp Heartbleed/Infiltration không đủ dòng CSV khớp pcap. Không có dòng
-nào được sinh thêm.
+Thiếu 3.187 cạnh, chia đúng theo hai lớp:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Phần thiếu so với paper, theo lớp.}
+\label{tab:deficit}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Lớp & Paper & \code{P\_paper} & Thiếu \\
+\midrule
+Heartbleed & 1.468 & 11 & 1.457 \\
+Infiltration & 1.764 & 34 & 1.730 \\
+\midrule
+Tổng & 3.232 & 45 & 3.187 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+CSV công khai chỉ có 11 dòng Heartbleed và 36 dòng Infiltration là TCP; sau khi khớp pcap còn
+11 và 34. Không có dòng nào được sinh thêm; phần thiếu là giới hạn của artefact, không phải
+lỗi dựng bảng.
 
 \section{A3 theo $p$}
 
