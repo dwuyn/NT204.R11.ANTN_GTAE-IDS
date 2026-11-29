@@ -36,3 +36,6 @@ docs/DECISIONS.md
 docs/DEMO_SCRIPT.md
 docs/DATA_ACQUISITION.md
 docs/REPRO_AUDIT.md
+
+# agent instructions (local only)
+AGENTS.md

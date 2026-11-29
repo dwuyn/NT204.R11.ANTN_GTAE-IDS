@@ -113,7 +113,7 @@ Không lớp nào đạt 1/3 con số paper. PortScan là lớp "dễ" nhất c�
 **Điều kiện khác nhau ở đâu** (phải nói rõ khi trình bày, nếu không là so khập khiễng):
 paper [1] và các baseline của nó dùng **chia cân bằng benign/attack** (5.000 benign + 5.000 attack theo lớp) và **có nhãn tấn công** trong Table XI; nhóm dùng **temporal, one-class, benign-only training**, test là toàn bộ lưu lượng Thứ Ba-Thứ Sáu (30.907 edge, 84% attack).
 
-**Lưu ý khi diễn giải khoảng cách TPR:** với ngưỡng cố định (đặt trên benign `train2`), TPR chỉ tính trên các mẫu tấn công nên **không phụ thuộc tỉ lệ benign/attack** - tỉ lệ này chỉ ảnh hưởng precision. Vì vậy "cân bằng vs mất cân bằng" **không** giải thích được TPR rơi từ ~0,99 xuống vài phần trăm. Các khác biệt thật sự là: (i) có nhãn hay không (Table XI là supervised), (ii) benign test cùng ngày hay khác ngày với train, và (iii) với mô hình đồ thị, **thành phần đồ thị test** - đồ thị chỉ gồm một lớp tấn công (như code tác giả, `docs/REPRO_AUDIT.md` F3) có topo khác hẳn đồ thị trộn benign, nên embedding của cùng một luồng tấn công thay đổi theo đồ thị nó nằm trong.
+**Lưu ý khi diễn giải khoảng cách TPR:** với ngưỡng cố định (đặt trên benign `train2`), TPR chỉ tính trên các mẫu tấn công nên **không phụ thuộc tỉ lệ benign/attack** - tỉ lệ này chỉ ảnh hưởng precision. Vì vậy "cân bằng vs mất cân bằng" **không** giải thích được TPR rơi từ ~0,99 xuống vài phần trăm. Các khác biệt thật sự là: (i) có nhãn hay không (Table XI là supervised), (ii) benign test cùng ngày hay khác ngày với train, và (iii) với mô hình đồ thị, **thành phần đồ thị test** - đồ thị chỉ gồm một lớp tấn công (như code tác giả) có topo khác hẳn đồ thị trộn benign, nên embedding của cùng một luồng tấn công thay đổi theo đồ thị nó nằm trong.
 
 ---
 
@@ -144,7 +144,7 @@ thị test (chỉ-tấn-công vs trộn benign, xem §2.2), không phải lỗi 
 
 Hai tuyên bố nữa của [1], đối chiếu bằng số đo:
 - **Tổng quát hoá sang môi trường mới** (Table VIII/IX của [1], TPR > 98%): nhóm đo trên một ngày CIC-IDS2018 và ACI-IoT-2023 có benign trong test (§2.4): TPR 5,99% / 1,69%, AUROC 0,764 / 0,536 → **không xác nhận**. Giới hạn: 2018 mới có 1 ngày (Hulk), ACI 3 lớp tấn công (`reports/cross_dataset.md`).
-- **Thiết lập benign train/test**: [1] chỉ nói dữ liệu được coi là *"snapshot at an arbitrary timestamp t"* (§IV-B), không nêu ngày. Code của tác giả dùng Friday 70/30 cho cả train và benign test (`docs/REPRO_AUDIT.md` F4). Đây là lý do nhóm chọn protocol `T` (train Monday, test Tue-Fri) làm chính - một lựa chọn của nhóm để đo dưới dịch chuyển thời gian, không phải thiết lập paper công bố.
+- **Thiết lập benign train/test**: [1] chỉ nói dữ liệu được coi là *"snapshot at an arbitrary timestamp t"* (§IV-B), không nêu ngày. Code của tác giả dùng Friday 70/30 cho cả train và benign test . Đây là lý do nhóm chọn protocol `T` (train Monday, test Tue-Fri) làm chính - một lựa chọn của nhóm để đo dưới dịch chuyển thời gian, không phải thiết lập paper công bố.
 
 ---
 
@@ -159,7 +159,7 @@ Hai tuyên bố nữa của [1], đối chiếu bằng số đo:
 | Pipeline 25 byte/gói chạy được ở p = 2..8 | 21 checkpoint, `results/M1_summary.csv` |
 | Phát hiện sớm *có* ý nghĩa về chi phí | P1: APD 7,56 gói, 13,22% attack quyết định trước gói 8 |
 
-**Nhược điểm nhóm phát hiện thêm (ngoài 4 lỗi forensic trong `REPRO_AUDIT.md`)**
+**Nhược điểm nhóm phát hiện thêm (ngoài 4 lỗi forensic đã trình bày trong báo cáo)**
 
 | Điểm | Bằng chứng |
 |---|---|

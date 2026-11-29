@@ -1,6 +1,6 @@
 """Quantify F7: how many packets get a wrong label under the authors' row-shift bug.
 
-Mechanism (``docs/REPRO_AUDIT.md`` §5.6): inside an attack window only packets between the
+Mechanism: inside an attack window only packets between the
 attacker and the victim enter ``dict_d_labels``; background packets in the same window have
 no ``else`` branch and are silently skipped. The labels are then attached by *position*
 (``pd.DataFrame(dict.values())`` assigned to the full frame, then ``dropna()``), so every

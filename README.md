@@ -4,10 +4,6 @@
 
 **Nhóm 8:** Đinh Quốc Thịnh (24521675) · Lê Xuân Nguyên (24520021) · Trần Đình Nguyên (24521208).
 
-**Báo cáo nộp:**
-- `reports/GTAE-IDS_Nhom8_BaoCao_LaTeX.pdf` - bản LaTeX 50 trang (template SVUIT, khuyến nghị nộp).
-- `reports/GTAE-IDS_Nhom8_BaoCao.pdf` - bản Markdown/Pandoc 24 trang (bản cũ, giữ để đối chiếu).
-
 **Bài báo nghiên cứu (paper neo):**
 > J. Ghadermazi, S. Hore, A. Shah, N. D. Bastian, *"GTAE-IDS: Graph Transformer-Based Autoencoder Framework for Real-Time Network Intrusion Detection,"* **IEEE Transactions on Information Forensics and Security (TIFS)**, vol. 20, pp. 4026-4041, 2025. DOI: `10.1109/TIFS.2025.3557741`.
 
@@ -19,14 +15,14 @@
 |---|---|---|
 | Tìm hiểu vấn đề và phương pháp | Phân tích bài báo; liệt kê các điểm bài báo không mô tả nhưng ảnh hưởng tới tái lập | `reports/report.md` Ch.1-2, `docs/GTAE-IDS_Research_docs.md` |
 | Thực hiện lại và đánh giá | Pipeline từ 51 GB pcap; 21 mô hình; **133 test** + 428 kiểm tra artefact; 4 protocol (`T`, `T_fixed`, `R`, `P_paper`); CIC-IDS2018, ACI-IoT-2023; đo độ trễ end-to-end | Ch.3-4 |
-| Phân tích, so sánh với bài liên quan | Đối chiếu bài báo ↔ code ↔ CSV của tác giả; baseline cùng protocol (B0, B1, B2 E-GraphSAGE, A2, A3, A5); đối chiếu từng tuyên bố của bài báo | Ch.5-6, `docs/REPRO_AUDIT.md`, `reports/related_work.md` |
+| Phân tích, so sánh với bài liên quan | Đối chiếu bài báo ↔ code ↔ CSV của tác giả; baseline cùng protocol (B0, B1, B2 E-GraphSAGE, A2, A3, A5); đối chiếu từng tuyên bố của bài báo | Ch.5-6, `reports/related_work.md` |
 | Đề xuất cải tiến | (A) encoder mean aggregation / bỏ LapPE; (B) P1 conformal fusion + early-exit | Ch.7, `reports/P1.md` |
 
 ### Phát hiện chính
 1. **Không tái lập được 99,04% TPR @ 6,56% FPR bằng cài đặt đúng.** Con số này chỉ tái lập được khi tạo lại artifact hướng của tác giả (`T`: 99,22% @ 6,66%).
    - Protocol `T` (train Monday benign, test Tue-Fri): TPR **4,18 ± 4,30%** @ FPR **2,79 ± 1,40%**, AUROC **0,594 ± 0,106**.
    - `P_paper` (đúng thành phần test của Table II/VII, đúng luật OR của code tác giả): **3,25%** TPR tại cùng FPR 6,56%.
-2. **Mâu thuẫn kiểm chứng được giữa bài báo, code và CSV của tác giả** (`docs/REPRO_AUDIT.md` §5):
+2. **Mâu thuẫn kiểm chứng được giữa bài báo, code và CSV của tác giả** :
    - Table VII trùng khớp từng chữ số với luật **OR** (`votes >= 1`), trong khi bài báo mô tả *majority voting*.
    - FPR Ensemble công bố **6,56%**, nhưng CSV công khai ghi **13,12%**.
    - Mỗi lớp tấn công được test trên **một đồ thị riêng**; benign train/test cùng lấy từ **Friday** (bài báo không nêu ngày).
@@ -81,8 +77,6 @@ ids-proj/
 │   └── run_demo.sh        # Script 1 lệnh khởi chạy demo P1
 ├── docs/
 │   ├── GTAE-IDS_Research_docs.md  # Tài liệu kỹ thuật chi tiết
-│   ├── REPRO_AUDIT.md     # Báo cáo rà soát và mổ xẻ mã nguồn gốc
-│   └── WORK_PLAN.md       # Kế hoạch công việc và nhật ký tiến độ
 ├── experiments/           # 21 mô hình checkpoint GTAE đã huấn luyện
 ├── reports/
 │   ├── report.md          # Báo cáo nghiên cứu tổng kết đồ án

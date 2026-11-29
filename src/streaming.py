@@ -6,7 +6,7 @@ the set of flows whose last packet is within ``window`` seconds of ``t``. This
 module holds that graph and nothing else — graph/PE code lives in
 ``src.line_graph``/``src.pe``, edge encoding in ``src.cic_graph``.
 
-Rules (fixed by the measurement protocol, docs/DECISIONS.md §4):
+Rules (fixed by the measurement protocol):
 
 * edge attribute = ``encode_edge_padded(packets[:p], p)``: the same 50*p vector
   the offline graphs use, zero-padded when a flow has fewer than ``p`` packets;

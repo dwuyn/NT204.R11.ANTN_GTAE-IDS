@@ -5,8 +5,7 @@ Two modes, one script.
 
 ``--mode stream`` replays a pcap flow by flow and times the full online path
 (window graph update, line graph, optional PE, encoder forward, detectors) per
-flow. "Real-time" is defined as per-flow wall clock from flow close to alert
-(docs/DECISIONS.md §4). Two checkpoints define the two reported modes: the
+flow. "Real-time" is defined as per-flow wall clock from flow close to alert. Two checkpoints define the two reported modes: the
 no-PE model (headline) and the PE model (secondary, pays the PE cost).
 
     python scripts/eval_latency.py --mode stream --pcap data/raw/Friday-WorkingHours.pcap \
@@ -526,7 +525,7 @@ def write_report(summary_path: Path, report_path: Path) -> None:
         "`results/early_exit_timing.csv`). Chạy lại bằng "
         "`python scripts/eval_latency.py --mode stream ...`.",
         "",
-        "**Định nghĩa (docs/DECISIONS.md §4):** \"real-time\" = wall clock per flow "
+        "**Định nghĩa:** \"real-time\" = wall clock per flow "
         "từ lúc flow đóng đến lúc có alert, trên replay pcap thật. Stage: `graph` "
         "(expire + add + dựng edge matrix), `line` (line graph), `pe` (Laplacian PE, "
         "0 khi no-PE), `forward` (encoder), `detector` (4 detector trên 1 embedding).",

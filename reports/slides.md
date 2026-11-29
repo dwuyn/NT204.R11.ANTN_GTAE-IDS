@@ -6,7 +6,7 @@ header: "NT204.R11 - Đồ án Nghiên cứu GTAE-IDS - Nhóm 8"
 footer: "Trường Đại học Công nghệ Thông tin - ĐHQG-HCM"
 ---
 
-<!-- CẢNH BÁO: số liệu của lần chạy trước retrain 2026-11-16. Nguồn chuẩn: results/*.csv, docs/DECISIONS.md, reports/ablation.md, reports/P1.md, reports/latency.md. T p8 ensemble-tie: TPR 4,18% @ FPR 2,79%, AUROC 0,594; matched FPR 6,56%: T 11,54%, P_paper 3,25%. -->
+<!-- CẢNH BÁO: số liệu của lần chạy trước retrain 2026-11-16. Nguồn chuẩn: results/*.csv, reports/ablation.md, reports/P1.md, reports/latency.md. T p8 ensemble-tie: TPR 4,18% @ FPR 2,79%, AUROC 0,594; matched FPR 6,56%: T 11,54%, P_paper 3,25%. -->
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;600;700&display=swap');

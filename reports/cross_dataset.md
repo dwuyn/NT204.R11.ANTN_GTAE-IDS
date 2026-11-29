@@ -2,7 +2,7 @@
 
 **Ngày:** 2026-11-19 (2018, wait) và 2026-11-21 (ACI). **Trạng thái:** đo xong; số liệu ở `results/2018/`, `results/aci/`, `results/wait_p.csv`.
 **Phạm vi:** ba mục MAY - (a) FPR trên CIC-IDS2018 một ngày; (b) FPR trên ACI-IoT-2023 với benign **ngày khác**; (c) thời gian chờ đủ p gói, phần mà MDT 1,28 µs/gói bỏ qua.
-**Nguồn dữ liệu:** `docs/DATA_ACQUISITION.md`; lịch + IP: `configs/cicids2018_schedule.yaml`; xây đồ thị: `scripts/build_cross_dataset_graphs.py`.
+**Nguồn dữ liệu:** lịch + IP: `configs/cicids2018_schedule.yaml`; xây đồ thị: `scripts/build_cross_dataset_graphs.py`.
 
 ---
 

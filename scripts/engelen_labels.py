@@ -3,7 +3,7 @@
 
 The Engelen relabelling is an independent CICFlowMeter-style pass over the same
 2017 traffic, with `- Attempted` variants for sessions that were started but did
-not complete. Four levels (docs/DECISIONS.md §5), `X - Attempted` counts as an
+not complete. Four levels, `X - Attempted` counts as an
 attack:
 
   --compose      L1: composition of our `P_paper` test set vs paper Table VII vs
@@ -235,7 +235,7 @@ def match_day(day: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
 
 
 def engelen_attack(label: str, attempted: bool) -> int:
-    """``Attempted`` counts as an attack (docs/DECISIONS.md §5)."""
+    """``Attempted`` counts as an attack."""
     del attempted
     return 0 if normalize_label(label) == BENIGN_LABEL else 1
 

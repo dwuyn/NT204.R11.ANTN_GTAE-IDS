@@ -18,7 +18,7 @@ Usage::
     python scripts/fetch_dataset.py fetch cicids2018 --day Friday-16-02-2018 --captures 6 \
         --out data/raw/cicids2018
 
-Selection rules are the ones documented in ``docs/DATA_ACQUISITION.md`` and
+Selection rules are the ones documented in
 ``configs/{cicids2018,aci_iot2023}_schedule.yaml``; keep the three in sync.
 """
 

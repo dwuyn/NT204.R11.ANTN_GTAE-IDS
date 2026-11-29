@@ -2,7 +2,7 @@
 
 **Nguồn:** `results/latency_summary.json` (+ `results/latency.csv`, `results/early_exit_timing.csv`). Chạy lại bằng `python scripts/eval_latency.py --mode stream ...`.
 
-**Định nghĩa (docs/DECISIONS.md §4):** "real-time" = wall clock per flow từ lúc flow đóng đến lúc có alert, trên replay pcap thật. Stage: `graph` (expire + add + dựng edge matrix), `line` (line graph), `pe` (Laplacian PE, 0 khi no-PE), `forward` (encoder), `detector` (4 detector trên 1 embedding).
+**Định nghĩa:** "real-time" = wall clock per flow từ lúc flow đóng đến lúc có alert, trên replay pcap thật. Stage: `graph` (expire + add + dựng edge matrix), `line` (line graph), `pe` (Laplacian PE, 0 khi no-PE), `forward` (encoder), `detector` (4 detector trên 1 embedding).
 
 ## 1. Replay end-to-end
 

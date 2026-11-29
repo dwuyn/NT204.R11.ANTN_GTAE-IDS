@@ -3,8 +3,7 @@
 ``src/eval`` and the paper-parity runs score a *mixed* graph (benign + all attack classes),
 which is the deployment situation. The authors' notebook instead calls
 ``create_graph_from_df`` per class, so a class-only graph carries a different topology
-(thousands of edges onto one victim hub) — the candidate shortcut F3 in
-``docs/REPRO_AUDIT.md`` §5.2.
+(thousands of edges onto one victim hub) — the candidate shortcut F3.
 
 This script rebuilds the class-only graphs from an existing test graph and measures, with
 the *same* trained encoder and the *same* benign calibration, the anomaly-detection rate

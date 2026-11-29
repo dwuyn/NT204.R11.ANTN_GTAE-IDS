@@ -61,8 +61,7 @@ windows:
     ports: [80]
     csv_flows: 461912               # label count in the TrafficForML CSV (cross-check only)
 
-# Locally downloaded material (data/ is git-ignored; selection documented in
-# docs/DATA_ACQUISITION.md):
+# Locally downloaded material (data/ is git-ignored):
 #   data/raw/cicids2018/Friday-16-02-2018/pcap/UCAP172.31.69.25-part1.pcap   victim-side capture
 #   data/raw/cicids2018/Friday-16-02-2018/pcap/capPC1-*                      five client captures
 #   data/raw/cicids2018/Friday-16-02-2018_TrafficForML_CICFlowMeter.csv      label counts only

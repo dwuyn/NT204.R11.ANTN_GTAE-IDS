@@ -21,7 +21,7 @@ Split rule (temporal, leak-free by construction):
 Flows are renumbered per capture because every capture restarts flow_id at 1; UNCERTAIN
 labels (including the closed-port-21 SlowHTTPTest residue) are dropped by ``build_graph``.
 
-Prerequisites (see docs/DATA_ACQUISITION.md)::
+Prerequisites::
 
     python -m src.parse_pcap --pcap .../UCAP172.31.69.25-part1.pcap --out data/processed/2018 --day f20180216
     python -m src.label --flows data/processed/2018/flows_f20180216.parquet \

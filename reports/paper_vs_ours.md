@@ -1,6 +1,6 @@
 # Bảng đối chiếu: Paper vs Baseline vs GTAE-IDS vs P1
 
-> Số liệu đồng bộ với `results/*.csv` (retrain 2026-11-16). Mean ± std theo seed: [`seed_stats.md`](seed_stats.md). Đối chiếu paper ↔ code ↔ CSV của tác giả: [`../docs/REPRO_AUDIT.md`](../docs/REPRO_AUDIT.md) §5.
+> Số liệu đồng bộ với `results/*.csv` (retrain 2026-11-16). Mean ± std theo seed: [`seed_stats.md`](seed_stats.md).
 
 **Cập nhật:** 2026-11-29
 **Đồ án:** NT204.R11.ANTN - Nhóm 8 - Tái hiện & Cải tiến GTAE-IDS

@@ -73,14 +73,13 @@ probe, Engelen composition, wait_p, and F3/F7. Any changed CSV makes it fail.
    `results/wait_p_pooled.csv` (flow-level pooling) and clarified both texts: pooled benign
    0.033/0.040/0.085/0.102 s and attack 0.000/0.002/0.053/0.056 s for p=2/4/6/8 (p95
    1.00/1.00/1.84/1.86 s); the per-day median variant remains labelled as such.
-3. **Stale test count** 132 -> 133 in report, README, AGENTS, REPRO_AUDIT, WORK_PLAN, slides,
+3. **Stale test count** 132 -> 133 in report, README, slides,
    related_work.
 4. **Stale supervised numbers** (18.1% @ 6.7%, AUROC 0.92; 99.4% @ 6.1%, AUROC 0.97) replaced
    by the current artefacts: same-day raw 99.9% @ 6.56% (AUROC 0.999, leak); cross-day raw
    3.2-3.8% (AUROC 0.54); cross-day `z` 11.0-23.2% (AUROC 0.64-0.75).
 5. **Unqualified "không tái lập được"** corrected to "không tái lập được bằng cài đặt đúng;
-   chỉ tái lập được khi tạo lại artifact hướng" in the abstract, Ch.4, Ch.8, slides and
-   WORK_PLAN.
+   chỉ tái lập được khi tạo lại artifact hướng" in the abstract, Ch.4, Ch.8 and slides.
 6. **Missing caveat for F9**: added that the authors' `.pkl` is not public, so the finding is
    proven by code path + numerical match, not by opening the pickle.
 7. **Calibration vs test FPR labels**: `TPR@FPR=1%` from `M1_summary.csv` is at the 1%
