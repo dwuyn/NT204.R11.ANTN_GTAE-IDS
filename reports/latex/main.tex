@@ -1,0 +1,85 @@
+\documentclass[a4paper, oneside]{project}
+\usepackage[utf8]{vietnam}
+\usepackage{placeins}
+\usepackage{amsfonts}
+\usepackage{textcomp}
+\usepackage{dblfloatfix}
+\usepackage{subfig}
+\usepackage{lineno}
+\usepackage{amssymb}
+\usepackage{tabularx,booktabs}
+\usepackage{longtable}
+\usepackage{amsmath}
+\usepackage{mathtools}
+\usepackage{graphicx}
+\usepackage{lscape}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage[backend=bibtex,style=numeric,sorting=nyt]{biblatex}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\pgfplotsset{compat=1.18}
+
+\addbibresource{ref.bib}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\fpr}{\mathrm{FPR}}
+\newcommand{\tpr}{\mathrm{TPR}}
+\newcommand{\auroc}{\mathrm{AUROC}}
+\newcommand{\R}{\mathbb{R}}
+
+\upperuniname{ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH}
+\uniname{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ THÔNG TIN}
+\deptname{KHOA MẠNG MÁY TÍNH VÀ TRUYỀN THÔNG}
+\stumajor{KỸ SƯ NGÀNH AN TOÀN THÔNG TIN}
+\title{TÁI HIỆN, ĐÁNH GIÁ VÀ CẢI TIẾN GTAE-IDS\\TRÊN BỘ DỮ LIỆU CIC-IDS2017}
+\titleen{REPRODUCTION, EVALUATION AND IMPROVEMENT OF GTAE-IDS\\ON THE CIC-IDS2017 DATASET}
+\supervisor{GIẢNG VIÊN HƯỚNG DẪN}
+\supervisorname{HỌ VÀ TÊN GIẢNG VIÊN}
+\stunamewithid{Đinh Quốc Thịnh - 24521675\\Lê Xuân Nguyên - 24520021\\Trần Đình Nguyên - 24521208}
+\reporttime{NĂM 2026}
+
+\setlength{\emergencystretch}{2em}
+\sloppy
+
+\begin{document}
+
+\coverpage
+
+\frontmatter
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\counterwithin{equation}{section}
+\setcounter{secnumdepth}{3}
+\mainmatter
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+
+\input{chapters/summary}
+\input{chapters/intro}
+\input{chapters/chapter-1}
+\input{chapters/chapter-2}
+\input{chapters/chapter-3}
+\input{chapters/chapter-4}
+\input{chapters/chapter-5}
+\input{chapters/chapter-6}
+\input{chapters/chapter-7}
+\input{chapters/conclusion}
+
+\appendix
+\input{chapters/appendix-a}
+\input{chapters/appendix-b}
+
+\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
+\end{document}

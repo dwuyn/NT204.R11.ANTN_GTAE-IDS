@@ -1,0 +1,67 @@
+\chapter{Lệnh tái lập}
+\label{app:commands}
+
+Toàn bộ lệnh chạy từ gốc repo với \code{.venv/bin/python}. Các bước dữ liệu nặng (parse 51~GB)
+chỉ cần chạy một lần; các bước train/eval có thể resume.
+
+\section{Môi trường}
+
+\begin{verbatim}
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pytest -q
+\end{verbatim}
+
+\section{Dữ liệu và đồ thị}
+
+\begin{verbatim}
+python -m src.parse_pcap --pcap data/raw/Wednesday-workingHours.pcap \
+  --out data/processed --day wednesday
+python -m src.label --flows data/processed/flows_wednesday.parquet \
+  --offset-minutes -180 \
+  --out data/processed/flows_wednesday_labeled.parquet
+python -m src.build_dataset --p 2 3 4 5 6 7 8 --out data/graphs
+python -m src.build_dataset --p 2 3 4 5 6 7 8 --out data/graphs \
+  --tag T_fixed --min-packets 8
+python -m src.build_dataset --p 8 --out data/graphs --tag T_ip --node-key ip
+\end{verbatim}
+
+\section{Train và eval}
+
+\begin{verbatim}
+python scripts/train_all.py --graphs data/graphs/T --out experiments/T \
+  --ps 2 3 4 5 6 7 8 --seeds 0 1 2 --epochs 100 --device cpu
+python -m src.eval --models experiments/T --graphs data/graphs/T \
+  --out results --ps 2 3 4 5 6 7 8 --seeds 0 1 2 --device cpu
+python scripts/eval_baselines_p1.py --calibration-fraction 0.4
+python scripts/eval_recon_ablation.py --graphs data/graphs/T \
+  --models experiments/T --ps 2 4 8 --seeds 0 1 2 --out results
+python scripts/eval_paper_parity.py --protocols P_paper T --ps 8 \
+  --seeds 0 1 2 --out results/paper_parity --device cpu --write-report
+\end{verbatim}
+
+\section{Đề xuất và ablation}
+
+\begin{verbatim}
+# P1 trên B2 và trên M1, cùng 3 bước
+PYTHONPATH=. python scripts/eval_baselines_p1.py --p1-only \
+  --models experiments/T_egsage --p1-ps 2 4 8 --results results/P1_egsage
+PYTHONPATH=. python scripts/eval_baselines_p1.py --p1-only \
+  --models experiments/T --p1-ps 2 4 8 --results results/P1_p248
+
+# P4a
+python scripts/train_all.py --graphs data/graphs/T_ip --out experiments/T_ip \
+  --ps 8 --device cpu
+python -m src.eval --models experiments/T_ip --graphs data/graphs/T_ip \
+  --out results/P4a --ps 8 --seeds 0 1 2 --device cpu
+\end{verbatim}
+
+\section{Kiểm chứng và demo}
+
+\begin{verbatim}
+pytest -q                                  # 133 test
+python scripts/audit_artifacts.py          # 428/428
+python scripts/verify_report_numbers.py    # 168/168
+./demo/run_demo.sh                         # demo P1
+\end{verbatim}

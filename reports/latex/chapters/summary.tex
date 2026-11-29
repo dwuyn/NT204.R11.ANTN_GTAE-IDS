@@ -1,0 +1,33 @@
+\chapter*{\centering\Large{Tóm tắt đồ án}}
+\addcontentsline{toc}{chapter}{Tóm tắt đồ án}
+
+Đồ án tái hiện độc lập \textbf{GTAE-IDS} \cite{gtaeids2025}, một framework phát hiện xâm
+nhập mạng không giám sát trên đồ thị luồng, chỉ dùng $p$ gói đầu tiên của mỗi luồng
+($p=2,\ldots,8$). Nhóm xây dựng lại toàn bộ pipeline từ 51~GB pcap thô của CIC-IDS2017
+\cite{cicids2017}: tách luồng, gán nhãn theo lịch tấn công, mã hoá 25 byte header, dựng đồ
+thị với nút $(\mathrm{IP},\mathrm{port})$, train graph transformer autoencoder và chạy bốn
+detector bất thường. Nhóm huấn luyện 21 mô hình canonical ($7$ giá trị $p$ $\times$ 3 seed)
+và 28 mô hình bổ sung cho kiểm tra độ bất định, viết 133 kiểm thử tự động và 428 phép kiểm
+tra chéo trên artefact.
+
+Kết quả tái hiện cho thấy con số công bố $\tpr=99{,}04\%$ tại $\fpr=6{,}56\%$ \textbf{không
+tái lập được bằng một cài đặt đúng}. Protocol thời gian $T$ (train benign Thứ Hai, test
+Thứ Ba--Thứ Sáu) đạt $\tpr=4{,}18\pm4{,}30\%$ tại $\fpr=2{,}79\pm1{,}40\%$, $\auroc=0{,}594
+\pm0{,}106$. Protocol \code{P\_paper} dựng lại đúng thành phần test của bài báo cũng chỉ đạt
+$3{,}25\%$ tại cùng điểm $\fpr=6{,}56\%$.
+
+Đóng góp chính của đồ án là \textbf{truy vết được nguồn gốc khoảng cách}. Pipeline trích xuất
+của tác giả gán \code{Direction='unknown'} cho toàn bộ lưu lượng benign và bước dựng đặc trưng
+dồn các gói này vào nửa sau của vector 50 chiều, trong khi gói tấn công giữ hướng
+forward/backward. Một luật một bit ``nửa trước khác 0'' đạt $\tpr=100\%$ và $\fpr=0\%$; tái
+tạo đúng cách mã hoá này cho $99{,}22\%$ tại $\fpr=6{,}66\%$ trên $T$ (seed 0), trùng Table~VI
+của bài báo trong $0{,}2$ pp TPR và $0{,}1$ pp FPR. Khi mã hoá hướng nhất quán cho cả hai
+lớp như Fig.~3 mô tả, mọi cấu hình sạch dừng ở $3{,}25$--$20{,}34\%$ tại $\fpr=6{,}56\%$.
+
+Trên cơ sở chẩn đoán đó, đồ án đề xuất và đo hai cải tiến: (A)~đơn giản hoá encoder bằng mean
+aggregation hoặc bỏ LapPE, tăng $\auroc$ lên $0{,}682$--$0{,}689$ và $\tpr$ tại $\fpr=6{,}56\%$
+lên $20{,}34\%$; (B)~conformal calibration kết hợp early-exit, kiểm soát FPR thực đo nhưng
+chỉ cải thiện quyết định ở mức vừa phải. Nhóm cũng thử P4 (nút $=\mathrm{IP}$) và ghi nhận
+kết quả âm: $\auroc$ giảm còn $0{,}536$, chứng tỏ port identity mang thông tin và phân mảnh
+đồ thị không phải nút thắt. Toàn bộ số liệu trong báo cáo được kiểm tra tự động: 168/168
+claims khớp artefact, 428/428 kiểm tra artefact, 133 test pass.

@@ -1,0 +1,127 @@
+\chapter{So sánh và đánh giá ưu/nhược điểm}
+\label{ch:compare}
+
+Chương này đặt GTAE-IDS cạnh các baseline cùng protocol và các công trình liên quan, rồi
+đánh giá những tuyên bố nào của paper đứng vững trên dữ liệu đo.
+
+\section{So sánh cùng protocol}
+
+Bảng~\ref{tab:sameproto} là các phương pháp được nhóm cài đặt và đo trong cùng điều kiện
+(protocol $T$, $p=8$, 3 seed). Đây là phép so sánh công bằng nhất vì cùng dữ liệu, cùng split
+và cùng metric.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{So sánh cùng protocol $T$, $p=8$.}
+\label{tab:sameproto}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+Phương pháp & TPR & FPR & AUROC \\
+\midrule
+B2 E-GraphSAGE-AE (mean aggregation) & \textbf{9,78\%} & 1,81\% & \textbf{0,689} \\
+A2 GTAE bỏ LapPE & 6,36\% & 1,23\% & 0,682 \\
+B1 MLP-AE (không đồ thị) & 6,29\% & 2,29\% & 0,595 \\
+A3 reconstruction error & 6,01\% & 2,07\% & 0,649 \\
+M1 GTAE & 4,18\% & 2,79\% & 0,594 \\
+B0 raw vector & 0,50\% & 1,22\% & 0,698 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hai kết luận:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Attention không phải nguồn tín hiệu:} B2 thay attention bằng mean aggregation
+  có AUROC cao hơn và ổn định hơn M1; A2 bỏ LapPE cũng vậy.
+  \item \textbf{Ngữ cảnh đồ thị chưa giúp ích:} B0 không học gì đạt AUROC $0{,}698$ và TPR
+  $18{,}78\%$ tại FPR $6{,}56\%$, cao hơn M1.
+\end{enumerate}
+
+Điều này không có nghĩa GTAE vô dụng; nó có nghĩa trên biểu diễn 25 byte header và protocol
+này, graph transformer không tạo thêm thông tin.
+
+\section{Các tuyên bố của paper}
+
+Bảng~\ref{tab:claims} đối chiếu năm tuyên bố chính với số đo.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đối chiếu tuyên bố của paper với số đo của nhóm.}
+\label{tab:claims}
+\begin{tabularx}{\linewidth}{@{}X X c@{}}
+\toprule
+Tuyên bố & Số đo của nhóm & Kết luận \\
+\midrule
+Graph transformer là thành phần cốt lõi & B2 mean aggregation $0{,}689>0{,}594$ & Không xác nhận \\
+Ngữ cảnh đồ thị giúp phát hiện (Table~X: $+4{,}4\%$ TPR) & B0 $0{,}698$/$18{,}78\%$ > M1 & Không xác nhận \\
+Không phụ thuộc shortcut định danh & A5 zero TTL/checksum: $0{,}594\to0{,}675$ & Xác nhận \\
+Real-time $1{,}28\,\mu$s/gói & $15.272\,\mu$s/gói end-to-end; $8{,}2$ flow/s & Không xác nhận \\
+Tổng quát hoá 2018/ACI $>98\%$ & $5{,}99\%$ / $1{,}69\%$ khi có benign & Không xác nhận \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Riêng Table~X, paper báo baseline ``không context'' $96{,}75\%$ và GTAE $99{,}04\%$, tức graph
+context thêm $2{,}29$ pp ensemble. Trên dữ liệu sạch, B0 (không graph) lại cao hơn M1; con số
+$96{,}75\%$ chỉ tái lập được với artifact hướng.
+
+\section{So với các công trình công bố}
+
+Các bảng Table~XI--XIII của paper so GTAE với phương pháp supervised/flow-based. Những so
+sánh này không cùng protocol: E-GraphSAGE, Anomal-E, GraphIDS dùng NetFlow; SPIN-IDS và PBCNN
+dùng payload; paper không đo FPR trên cùng test. Vì vậy nhóm không dùng chúng làm baseline
+chính, mà chỉ trích dẫn kèm điều kiện.
+
+Hai quan sát từ việc đối chiếu nguồn:
+
+\begin{itemize}[leftmargin=*]
+  \item Dòng E-GraphSAGE trong Table~XI không có trong bài gốc E-GraphSAGE (bài gốc đánh giá
+  NF-UNSW-NB15/ToN-IoT/BoT-IoT, metric F1/FAR);
+  \item Dòng Pujol-Perich khớp một phần Bảng~1 của bài gốc nhưng dùng accuracy từng lớp, không
+  phải TPR, và đã bỏ 90\% graph benign trước khi đánh giá.
+\end{itemize}
+
+Vì vậy các con số $97$--$99\%$ trong Table~XI--XIII không thể dùng để kết luận GTAE vượt các
+phương pháp đó.
+
+\section{Ưu điểm}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Định vị độc đáo:} kết hợp packet-level, đồ thị và không giám sát; trong nhóm
+  liên quan chưa bài nào làm cả ba.
+  \item \textbf{Không cần nhãn tấn công:} train chỉ benign; về nguyên tắc có khả năng phát hiện
+  zero-day.
+  \item \textbf{Đặc trưng gọn:} 25 byte/gói, không IP/port; A5 cho thấy tín hiệu không phụ
+  thuộc TTL/checksum.
+  \item \textbf{Kiến trúc cài đặt được:} $d=64$ ở $p=8$, nhỏ hơn nhiều so với transformer
+  tiêu chuẩn.
+  \item \textbf{Khung quyết định theo $p$:} cho phép early-exit và phân tích chi phí chờ.
+\end{itemize}
+
+\section{Nhược điểm}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Biểu diễn yếu khi dịch chuyển ngày:} AUROC $\sim0{,}6$; TPR $4{,}18\%$ tại
+  FPR $2{,}79\%$.
+  \item \textbf{Bất ổn theo seed:} AUROC $0{,}495$--$0{,}705$; seed xấu gần ngẫu nhiên.
+  \item \textbf{Attention/PE không giúp:} B2/A2/B0 đều tốt hơn hoặc tương đương.
+  \item \textbf{Không real-time ở mức triển khai:} $122$~ms/flow, $8{,}2$ flow/s so với
+  $12{,}1$ flow/s.
+  \item \textbf{Ensemble cứng không kiểm soát FPR:} OR làm FPR tăng; P1 chỉ cải thiện một phần.
+  \item \textbf{Đánh giá của paper không tái lập:} test per-class, benign cùng ngày, decoder
+  output, contamination khác, artifact hướng.
+\end{itemize}
+
+\section{Định vị tổng thể}
+
+GTAE-IDS là một ý tưởng tốt nhưng bằng chứng thực nghiệm trong paper bị chi phối bởi artifact
+và thiết lập đánh giá dễ. Trên protocol sạch, nó không vượt các baseline đơn giản. Đóng góp
+khoa học của đồ án là làm rõ điều này bằng số đo, không phải tạo thêm một con số $99\%$ khác.
+
+\section{Tóm tắt chương}
+
+So sánh cùng protocol cho thấy attention/PE không phải nguồn tín hiệu; các tuyên bố graph
+context, real-time và cross-dataset không đứng vững. Ưu điểm của GTAE nằm ở ý tưởng và khung
+early-exit; nhược điểm nằm ở biểu diễn và chi phí triển khai.

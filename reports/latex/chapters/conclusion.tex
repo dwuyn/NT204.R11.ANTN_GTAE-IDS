@@ -1,0 +1,75 @@
+\chapter{Kết luận}
+\label{ch:conclusion}
+
+\section{Tóm tắt kết quả}
+
+Đồ án đã tái hiện đầy đủ GTAE-IDS từ pcap đến alert trên CIC-IDS2017: 21 mô hình canonical,
+28 mô hình bổ sung, 133 test và 428 kiểm tra artefact. Kết quả chính:
+
+\begin{itemize}[leftmargin=*]
+  \item Protocol $T$ sạch: $\tpr=4{,}18\pm4{,}30\%$ tại $\fpr=2{,}79\pm1{,}40\%$,
+  $\auroc=0{,}594\pm0{,}106$.
+  \item Tại FPR test $6{,}56\%$: $T$ đạt $11{,}54\%$; \code{P\_paper} dựng đúng Table~II/VII
+  đạt $3{,}25\%$; paper báo $99{,}04\%$.
+  \item Con số $99{,}04\%$ chỉ tái lập được khi tái tạo artifact hướng: $99{,}22\%$ @
+  $6{,}66\%$ trên $T$ (seed 0), trùng Table~VI trong $0{,}2$/$0{,}1$ pp.
+\end{itemize}
+
+\section{Trả lời bốn câu hỏi nghiên cứu}
+
+\begin{description}[leftmargin=*]
+  \item[RQ1] Phương pháp được mô tả và cài đặt với bốn phần: feature 25 byte, đồ thị endpoint,
+  graph transformer autoencoder và bốn detector. Các điểm không rõ (sampler, $K_{\max}$,
+  LapPE, epoch) được cố định thành giả định và ghi lại.
+  \item[RQ2] Không tái lập được bằng cài đặt đúng. Nguyên nhân đã truy vết: F9 (hướng gói tin
+  mã hoá nhãn) + F1/F2/F8 (luật OR, FPR, contamination) + F5/F6/F10 (decoder output, code
+  không chạy, checkpoint khác kiến trúc).
+  \item[RQ3] So với baseline cùng protocol, attention và LapPE không phải nguồn tín hiệu;
+  B2/A2/B0 đều tốt hơn hoặc tương đương M1. So với các bài công bố, khác protocol và điều kiện,
+  nên không thể kết luận GTAE vượt các phương pháp supervised/flow-based.
+  \item[RQ4] Đề xuất A (mean aggregation/bỏ PE) tăng AUROC lên $0{,}682$--$0{,}689$ và TPR@6,56
+  lên $20{,}34\%$; B (conformal + early-exit) kiểm soát FPR nhưng cải thiện vừa phải; A+B đạt
+  $18{,}52\%$ @ $6{,}93\%$; P4a (nút IP) thất bại.
+\end{description}
+
+\section{Đóng góp}
+
+\begin{enumerate}[leftmargin=*]
+  \item Một pipeline tái hiện có kiểm chứng, với protocol $T$ và \code{P\_paper} tách biệt.
+  \item Một cuộc rà soát mã nguồn công khai, xác định 10 phát hiện F1--F10 và truy vết nguồn
+  gốc của $99\%$.
+  \item Hai đề xuất cải tiến có đo lường và một kết quả âm có kiểm soát.
+  \item Một bộ kiểm tra tự động 168 con số, chống lỗi số liệu không nguồn.
+\end{enumerate}
+
+\section{Hạn chế}
+
+\begin{itemize}[leftmargin=*]
+  \item File \code{.pkl} gốc của tác giả không công khai; F9 được chứng minh bằng code +
+  khớp số, không mở trực tiếp pkl.
+  \item P4b không chạy theo cổng; không có kết quả node features.
+  \item HBOS trên pyod 3.6.7 xử lý cột hằng khác phiên bản của tác giả; ensemble không phụ
+  thuộc HBOS nhưng per-detector không khớp tuyệt đối.
+  \item 99,04\% chỉ tái lập với artifact hướng; cài đặt đúng dừng ở $3{,}25$--$20{,}34\%$ tại
+  FPR $6{,}56\%$.
+  \item Các bảng published khác (Table~XI--XIII) là nguồn thứ cấp, không cùng protocol.
+\end{itemize}
+
+\section{Hướng tiếp theo}
+
+\begin{itemize}[leftmargin=*]
+  \item Thêm thông tin đầu vào (payload/thống kê luồng) hoặc node features, thay vì tinh
+  chỉnh attention.
+  \item P5: masked reconstruction theo GraphMAE để buộc mô hình dùng ngữ cảnh.
+  \item Online conformal/calibration trượt cho dữ liệu trôi theo thời gian.
+  \item Nếu có pkl của tác giả: kiểm tra trực tiếp phân phối hướng và chạy lại pipeline gốc
+  để đóng hoàn toàn F9.
+\end{itemize}
+
+\section{Kết luận cuối}
+
+Giá trị của đồ án không nằm ở việc tạo ra một con số $99\%$ khác, mà ở việc chứng minh bằng
+dữ liệu rằng con số $99\%$ của paper là một artifact mã hoá, không phải năng lực của mô hình.
+Trên protocol sạch, GTAE-IDS chỉ đạt $4$--$20\%$ TPR tại FPR $6{,}56\%$; điều này đặt lại kỳ
+vọng cho các công trình tiếp theo và nhấn mạnh tầm quan trọng của việc kiểm tra chéo code,
+dữ liệu và metric.

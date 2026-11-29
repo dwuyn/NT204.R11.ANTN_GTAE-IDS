@@ -1,0 +1,206 @@
+\chapter{Đối chiếu bài báo với mã nguồn và truy vết artifact}
+\label{ch:audit}
+
+Chương này trả lời câu hỏi trung tâm: vì sao paper báo $99\%$ trong khi cài đặt sạch chỉ được
+$4$--$12\%$? Nhóm đọc mã nguồn công khai của tác giả, chạy lại các thành phần có thể chạy,
+và tái tạo artifact trên dữ liệu của mình. Kết quả là 10 phát hiện F1--F10; trong đó F9 giải
+thích phần lớn khoảng cách.
+
+\section{Phương pháp rà soát}
+
+Nguồn được kiểm tra:
+
+\begin{itemize}[leftmargin=*]
+  \item bài báo PDF gốc (Table~II--XIII);
+  \item repo mô hình \code{graph-representation-learning-for-NIDS}: notebook
+  \code{GTAE\_8pkt.ipynb}, các notebook \code{graph\_generation/*}, CSV kết quả;
+  \item repo trích xuất \code{robust-and-real-time-NIDS}: các notebook
+  \code{*\_Packet\_Level\_Data.ipynb}.
+\end{itemize}
+
+Mỗi phát hiện được ghi rõ mức kiểm chứng: đã chạy code, đã đối chiếu số, hay chỉ đọc code.
+Nhóm không suy diễn mô hình thật khi notebook không khởi tạo được.
+
+\section{Bảng phát hiện F1--F10}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Các phát hiện khi đối chiếu paper, code và CSV.}
+\label{tab:findings}
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+\# & Phát hiện & Mức \\
+\midrule
+F1 & Table~VII trùng từng số với OR ($\ge1/4$), không phải majority như văn bản & Đã kiểm chứng \\
+F2 & FPR Ensemble trong paper $6{,}56\%$ khác CSV công khai $13{,}12\%$ & Đã kiểm chứng \\
+F3 & Mỗi lớp tấn công được test trên một đồ thị riêng & Đã định lượng \\
+F4 & Benign train/test cùng Thứ Sáu (70/30) & Đã kiểm chứng \\
+F5 & Detector chạy trên output decoder, không phải bottleneck & Đã kiểm chứng \\
+F6 & Lớp \code{GraphAutoencoder} công bố không nối encoder và không chạy được & Đã kiểm chứng code \\
+F7 & Nhãn gói bị trượt hàng do thiếu \code{else} + \code{dropna} & Đã định lượng \\
+F8 & Contamination thực là $0{,}06/0{,}09$, không phải $0{,}01$ & Đã kiểm chứng \\
+F9 & Hướng benign bị gán \code{unknown} và dồn nửa sau; attack giữ fwd/bwd & Code + tái tạo số \\
+F10 & Checkpoint công bố khác Table~III và không tái tạo CSV & Đã kiểm chứng \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{F9: hướng gói tin mã hoá nhãn}
+
+\subsection{Đường đi trong code}
+
+Extractor của tác giả gán hướng như sau (cell 1 của
+\code{Friday\_Packet\_Level\_Data.ipynb}):
+
+\begin{verbatim}
+else:
+    dict_direction[packets] = 'unknown'
+    dict_d_labels[packets] = 0
+    dict_b_labels[packets] = 0
+\end{verbatim}
+
+Chỉ các gói thuộc đúng cặp IP attacker/victim và đúng cửa sổ tấn công mới nhận \code{'fwd'}
+hoặc \code{'bwd'}; toàn bộ benign nhận \code{'unknown'}. Bước dựng \code{pkt\_vals} trong
+\code{*\_data\_preparation\_gnn*.ipynb} ghi:
+
+\begin{verbatim}
+if df_stream['Direction'][k] == 'fwd':
+    pkt_val = [*header, *25 zeros]
+else:
+    pkt_val = [*25 zeros, *header]
+\end{verbatim}
+
+Vì \code{'unknown'} rơi vào \code{else}, 25 byte của mọi gói benign nằm ở \textbf{nửa sau}
+của block 50 chiều; gói attack có thể nằm nửa trước. Hình~\ref{fig:direction} minh hoạ.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\def\blk#1#2#3#4{
+  \draw[fill=#1] (#2,0) rectangle ++(0.45,0.7);
+  \draw[fill=#3] (#2+0.45,0) rectangle ++(0.45,0.7);
+  \node at (#2+0.45,-0.25) {#4};
+}
+\node[anchor=east] at (-0.2,0.35) {benign};
+\foreach \i in {0,...,3} {
+  \fill[gray!10] (\i*0.95,0) rectangle ++(0.45,0.7);
+  \fill[blue!35] (\i*0.95+0.45,0) rectangle ++(0.45,0.7);
+}
+\node at (1.9,-0.55) {mọi gói: nửa trước = 0};
+\node[anchor=east] at (4.3,0.35) {attack};
+\fill[red!35] (4.5,0) rectangle ++(0.45,0.7);
+\fill[gray!10] (4.95,0) rectangle ++(0.45,0.7);
+\fill[gray!10] (5.9,0) rectangle ++(0.45,0.7);
+\fill[blue!35] (6.35,0) rectangle ++(0.45,0.7);
+\node at (5.9,-0.55) {fwd/bwd xen kẽ};
+\node[anchor=west] at (7.2,0.35) {$\Rightarrow$ luật 1 bit: fwd $\neq0$};
+\end{tikzpicture}
+\caption{Mã hoá hướng: benign chỉ có nửa sau, attack có nửa trước.}
+\label{fig:direction}
+\end{figure}
+
+\subsection{Tái tạo trên dữ liệu của nhóm}
+
+Nhóm áp đúng cách mã hoá benign lên graph \code{P\_paper} (benign dồn nửa sau, attack giữ
+nguyên), rồi chạy đúng bốn detector và contamination của code tác giả. Kết quả
+(Bảng~\ref{tab:artifact}):
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tái tạo artifact hướng trên \code{P\_paper}.}
+\label{tab:artifact}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & Benign (FPR) & TPR mọi lớp & Ghi chú \\
+\midrule
+Luật 1 bit (fwd $\neq0$) & 0,0\% & 100\% & không cần học \\
+OCSVM / INNE & 6,0 / 9,1\% & 100\% & \\
+IForest & 9,4\% & 96,2--100\% & \\
+Ensemble OR & 17,7\% & 100\% & \\
+CSV tác giả & 13,12\% (8,06--9,98\%) & 98,50--99,83\% & để so \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+HBOS bị loại khỏi bảng vì pyod 3.6.7 xử lý cột hằng khác phiên bản của tác giả (TPR 0--2,5\%);
+ensemble OR không phụ thuộc HBOS.
+
+\subsection{Tái lập đúng Table VI}
+
+Quét ngưỡng bỏ phiếu trên cùng artifact (Bảng~\ref{tab:votes}) cho thấy Table~VI
+($99{,}04\%$ @ $6{,}56\%$) khớp luật majority $\ge3/4$; Table~VII/CSV khớp OR.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Ngưỡng bỏ phiếu trên artifact hướng.}
+\label{tab:votes}
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+Protocol & Ngưỡng & FPR (3 seed) & TPR (3 seed) & Seed 0 \\
+\midrule
+\code{P\_paper} & $\ge3/4$ & 5,44--5,62\% & 95,58--99,04\% & 99,04\% @ 5,50\% \\
+\code{T} & $\ge3/4$ & 6,52--6,66\% & 99,22--99,99\% & \textbf{99,22\% @ 6,66\%} \\
+Paper Table VI & majority & 6,56\% & 99,04\% & - \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đây là cấu hình duy nhất trong toàn bộ đồ án sinh ra đúng $99{,}04\%$, và nó đòi hỏi artifact
+hướng. Với cách mã hoá nhất quán của nhóm (hướng = sender gói đầu, áp cho cả hai lớp), 99,98\%
+benign cũng có fwd, nên luật này vô dụng.
+
+\section{F1, F2, F8: luật bỏ phiếu và điểm vận hành}
+
+Table~VII của paper trùng từng chữ số với cột Ensemble trong CSV công khai, và CSV được sinh
+bởi \code{votes >= 1}, tức OR. Văn bản paper lại mô tả majority. Table~VI thì khớp majority
+như Bảng~\ref{tab:votes}. Như vậy hai bảng của paper dùng hai luật khác nhau.
+
+F2: Table~VI ghi FPR Ensemble $6{,}56\%$; CSV công khai ghi $13{,}12\%$ cho cùng dòng Benign.
+F8: code dùng \code{contamination=0.06} cho OCSVM và \code{0.09} cho IForest/HBOS/INNE, không
+phải $0{,}01$ như Table~V. Với $0{,}09$, mỗi detector tự gán $\sim9$--$10\%$ benign train là
+outlier, đúng cột Benign của CSV. Ba phát hiện này cho thấy con số $6{,}56\%$ không phải output
+của cấu hình trong code.
+
+\section{F5, F6, F10: mô hình thực sự là gì?}
+
+Cell~24 của notebook định nghĩa \code{GraphAutoencoder.forward}:
+
+\begin{verbatim}
+edge_features = self.transformer_encoder(features)
+decoded_features = self.decoder(features)   # encoder output bị bỏ
+return decoded_features
+\end{verbatim}
+
+Detector nhận đầu ra của decoder, không phải bottleneck. Lớp công bố còn dùng
+\code{GraphTransformerLayer} (không có trong PyTorch) nên không khởi tạo được.
+Checkpoint có 8 layer, $d_{\text{model}}=400$, FFN 64, decoder $400\times400$;
+Table~III ghi 6 layer, $d=64$. Chạy checkpoint trên feature \code{P\_paper} với
+contamination $0{,}06/0{,}09$ cho FPR ensemble $19{,}5\%$ và TPR $2{,}9$--$81{,}8\%$,
+không tái tạo CSV. Vì vậy mô hình sinh kết quả không xác định được từ artefact công khai.
+
+\section{F7 và kiểm tra nhãn độc lập}
+
+F7: trong cửa sổ tấn công, gói nền không được gán nhãn (thiếu \code{else}); cột nhãn được gán
+theo vị trí rồi \code{dropna()}, nên nhãn bị trượt hàng. Trên Thứ Ba: 269.201/851.306 gói bị
+bỏ qua, 13,9\% gói sai nhãn, precision nhãn tấn công 11,8\%, recall 14,8\%, 14,4\% flow bị
+ảnh hưởng.
+
+Để kiểm tra nhãn của nhóm, đồ án dùng bộ nhãn Engelen \cite{engelen2021}. Khớp 5-tuple +
+timestamp đạt 99,7--100\% (98,2\% Thứ Năm); agreement 99,5--100\%. Chỉ 6 cạnh đổi lớp khi
+re-score bằng nhãn Engelen. Vậy nhãn của nhóm không phải nguyên nhân của khoảng cách.
+
+\section{Ý nghĩa}
+
+F9 giải thích được $99\%$: một luật một bit đạt TPR $100\%$/FPR $0\%$, và detector của tác giả
+đạt $100\%$ TPR trên artifact. Khi sửa artifact, mọi cấu hình sạch dừng ở $3{,}25$--$20{,}34\%$
+tại FPR $6{,}56\%$. Đây không phải lỗi cài đặt của nhóm; đó là khác biệt giữa phương pháp được
+mô tả và dữ liệu được dùng để sinh con số.
+
+\section{Tóm tắt chương}
+
+Mười phát hiện F1--F10 cho thấy paper, code và CSV không nhất quán; F9 là mắt xích giải thích
+$99\%$. Con số $99{,}04\%$ chỉ tái lập được khi tái tạo lỗi mã hoá hướng, không tái lập được
+bằng cài đặt đúng.

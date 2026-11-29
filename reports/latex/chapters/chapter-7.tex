@@ -1,0 +1,173 @@
+\chapter{Đề xuất cải tiến}
+\label{ch:improve}
+
+Chương này trình bày các đề xuất cải thiện phương pháp của tác giả. Mỗi đề xuất đều có lý do,
+kết quả đo và giới hạn; không có đề xuất nào chỉ là mô tả định tính.
+
+\section{Chẩn đoán}
+
+Kết quả Chương~\ref{ch:results} cho thấy hai điểm yếu ở hai tầng:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Tầng biểu diễn:} embedding tách benign/attack kém khi benign đổi ngày; attention
+  và LapPE không giúp. Toàn bộ họ kiến trúc đã thử nằm trong AUROC $0{,}59$--$0{,}70$, TPR
+  $11{,}5$--$20{,}3\%$ tại FPR $6{,}56\%$.
+  \item \textbf{Tầng quyết định:} phiếu cứng của bốn detector không cho phép chọn và bảo đảm
+  FPR; luôn phải chờ đủ $p$ gói.
+\end{enumerate}
+
+Đề xuất A giải quyết tầng 1; B giải quyết tầng 2.
+
+\section{Đề xuất A: đơn giản hoá encoder}
+
+\subsection{Nội dung}
+
+Hai biến thể:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{A2:} bỏ LapPE, giữ nguyên attention và các thành phần khác.
+  \item \textbf{B2:} thay attention bằng mean aggregation (E-GraphSAGE-AE), giữ nguyên độ sâu
+  và độ rộng của \code{ARCH[p]} để cô lập toán tử aggregation.
+\end{itemize}
+
+Lý do: attention softmax có phương sai cao khi hub line graph lớn ($K_{\max}=32$); LapPE mơ
+hồ dấu và phụ thuộc thành phần liên thông, thay đổi giữa train/test.
+
+\subsection{Kết quả}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đề xuất A, $p=8$, protocol $T$, 3 seed.}
+\label{tab:propA}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & M1 & A2 (bỏ PE) & B2 (mean agg) \\
+\midrule
+AUROC & 0,594 $\pm$ 0,106 & 0,682 $\pm$ 0,003 & \textbf{0,689} $\pm$ 0,021 \\
+TPR @ test-FPR 6,56\% & 11,54\% & \textbf{20,34\%} & 16,27\% \\
+TPR @ test-FPR 1\% & 2,79\% & 6,22\% & \textbf{6,40\%} \\
+TPR @ calibration-FPR 1\% & 3,65\% & 12,46\% & 11,30\% \\
+TPR/FPR @ contamination 0,01 & 4,18/2,79\% & 6,36/1,23\% & 9,78/1,81\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cả hai đều tăng AUROC khoảng $+0{,}09$, giảm FPR và tăng TPR ở vùng FPR thấp. A2 ổn định nhất
+(std $0{,}003$) và tốt nhất ở FPR $6{,}56\%$; B2 nhỉnh hơn ở AUROC và FPR $1\%$. Mean
+aggregation cũng rẻ hơn vì không tính Q/K/V.
+
+\subsection{Giới hạn}
+
+AUROC $0{,}69$ vẫn xa mức triển khai; B0 raw không học có AUROC $0{,}698$, tương đương. Đề
+xuất A là bước đơn giản hoá/ổn định hoá, không phải bước nhảy về năng lực.
+
+\section{Đề xuất B: conformal calibration và early-exit}
+
+\subsection{Nội dung}
+
+Chuyển score bất thường thành conformal p-value; kết hợp bốn detector bằng Bonferroni (kiểm
+soát FPR) hoặc Fisher (exploratory); quyết định tuần tự theo $p=2,\ldots,8$ và dừng sớm khi
+p-value $\le\alpha_p$. Chỉ số: TPR, FPR thực đo, APD và tỉ lệ attack quyết định trước $p=8$.
+
+\subsection{Kết quả}
+
+Bảng~\ref{tab:p1latex} (xem thêm Bảng~\ref{tab:p1}). Bonferroni $\alpha=0{,}05$ đạt
+$8{,}95\%$ @ $3{,}64\%$, $\alpha=0{,}10$ đạt $14{,}11\%$ @ $5{,}78\%$. Fisher đạt
+$42$--$49\%$ nhưng FPR $13$--$23\%$, vượt $\alpha$ do bốn detector tương quan.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{P1, các điểm vận hành chính.}
+\label{tab:p1latex}
+\begin{tabular}{@{}c l c c c c@{}}
+\toprule
+$\alpha$ & Fusion & TPR & FPR & APD & Early exit \\
+\midrule
+0,05 & Bonferroni & 8,95\% & 3,64\% & 7,75 & 7,7\% \\
+0,10 & Bonferroni & 14,11\% & 5,78\% & 7,56 & 13,2\% \\
+0,05 & Fisher & 47,53\% & 18,86\% & 6,24 & 47,0\% \\
+0,10 & Fisher & 49,33\% & 22,96\% & 6,16 & 48,6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Giới hạn}
+
+Tại FPR $1\%$, Bonferroni đạt $0\%$ (sàn p-value với 800 calibration flow) và Fisher
+$2{,}77\%$, thấp hơn M1. Early-exit chỉ giảm $0{,}25$--$0{,}44$ gói. P1 là cải thiện tầng
+quyết định ở vùng FPR trung bình, không phải vùng FPR thấp.
+
+\section{Kết hợp A+B}
+
+P1 trên encoder B2 (3 bước $p=2/4/8$) so với P1 trên M1 cùng bước:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{A+B so với B đơn lẻ, 3 bước.}
+\label{tab:ablatex}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Cấu hình & $\alpha$ & TPR & FPR & AUROC fusion \\
+\midrule
+M1 + P1 & 0,05 & 12,13\% & 5,17\% & 0,604 \\
+M1 + P1 & 0,10 & 19,40\% & 7,53\% & 0,604 \\
+B2 + P1 & 0,05 & 14,49\% & 4,76\% & 0,662 \\
+B2 + P1 & 0,10 & 18,52\% & 6,93\% & 0,662 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A+B là cấu hình sạch tốt nhất ở FPR trung bình ($14{,}5$--$18{,}5\%$), nhưng chỉ hơn B đơn lẻ
+$2{,}4$ pp ở $\alpha=0{,}05$ và gần hoà ở $\alpha=0{,}10$; tại FPR $1\%$ vẫn $0\%$. Lợi thế
+encoder bị fusion conformal san phẳng.
+
+\section{P4a: nút $=\mathrm{IP}$ (kết quả âm)}
+
+Giả thuyết: nút $(\mathrm{IP},\mathrm{port})$ phân mảnh đồ thị do port tạm; gộp về IP sẽ tăng
+ngữ cảnh. P4a chỉ đổi khoá nút, giữ nguyên mô hình và edge feature.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{P4a so với B2.}
+\label{tab:p4a}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & P4a (IP) & B2 (port) & Cổng \\
+\midrule
+AUROC & \textbf{0,536} & 0,689 & $\ge0{,}719$ \\
+TPR @ FPR 6,56\% & 12,99\% & 16,27\% & không giảm \\
+TPR @ FPR 1\% & \textbf{0,05\%} & 6,40\% & $\ge8{,}40\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cổng không đạt ở cả hai điều kiện, nên P4b (node features) không chạy. Diễn giải: port identity
+mang thông tin; gộp IP làm mất tín hiệu và tạo hub dày (node test $24.030\to2.437$), không
+phải nút thắt phân mảnh.
+
+\section{Hướng khác và khuyến nghị}
+
+Các hướng chưa làm, xếp theo mức độ nhắm vào nút thắt:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{P5:} masked reconstruction (GraphMAE) để buộc mô hình dùng ngữ cảnh thay vì
+  sao chép đặc trưng cạnh.
+  \item \textbf{Online conformal:} calibration theo cửa sổ trượt để khôi phục exchangeability
+  khi phân phối trôi.
+  \item \textbf{Thêm thông tin:} payload/thống kê luồng hoặc node features; đây là hướng có
+  khả năng vượt trần $0{,}7$ AUROC, nhưng thay đổi bản chất đầu vào.
+\end{itemize}
+
+Khuyến nghị: giữ A là cải thiện chính, B là công cụ chọn điểm vận hành; không đầu tư thêm vào
+kiến trúc attention/PE vì trần biểu diễn đã rõ. Nếu cần một hướng nghiên cứu tiếp, P5 hoặc
+payload features có kỳ vọng cao hơn P4b.
+
+\section{Tóm tắt chương}
+
+A tăng AUROC $+0{,}09$ và TPR@6,56 lên $20{,}34\%$; B kiểm soát FPR nhưng chỉ cải thiện quyết
+định vừa phải; A+B đạt $18{,}52\%$ @ $6{,}93\%$; P4a thất bại. Cải thiện là trung bình, có
+kiểm chứng, và bị chặn bởi trần thông tin của 25 byte header.

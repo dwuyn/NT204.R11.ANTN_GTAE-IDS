@@ -1,0 +1,82 @@
+\chapter{Giới thiệu}
+\label{ch:intro}
+
+\section{Bài toán phát hiện xâm nhập mạng}
+
+Hệ thống phát hiện xâm nhập mạng (NIDS) phải phân loại lưu lượng bình thường và tấn công
+trong điều kiện dòng gói đến liên tục, nhãn tấn công hiếm và phân phối lưu lượng thay đổi
+theo thời gian. Hai hướng chính là phát hiện dựa trên chữ ký (signature) và phát hiện bất
+thường (anomaly). Hướng thứ hai huấn luyện trên lưu lượng benign rồi cảnh báo khi mẫu mới
+khác phân phối đã học; nhờ vậy nó có khả năng phát hiện tấn công chưa thấy, nhưng đổi lại
+phải đối mặt với ba khó khăn: biểu diễn đầu vào, ngưỡng quyết định và chi phí thời gian thực.
+
+CIC-IDS2017 \cite{cicids2017} là bộ dữ liệu chuẩn cho hướng này. Bộ dữ liệu chứa 5 ngày lưu
+lượng (Thứ Hai benign; Thứ Ba--Thứ Sáu có tấn công), 14 lớp tấn công và hàng triệu luồng.
+Tuy nhiên, dữ liệu thô chỉ là pcap; để học máy cần tách luồng, gán nhãn và trích xuất đặc
+trưng. Mỗi bước đều có giả định riêng và có thể tạo ra rò rỉ thông tin nếu không được kiểm
+soát.
+
+\section{Động cơ của GTAE-IDS}
+
+GTAE-IDS \cite{gtaeids2025} đề xuất một Framework kết hợp ba ý tưởng:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Packet-level, không dùng payload:} mỗi gói được rút gọn còn 25 byte header
+  (9 byte IP + 16 byte TCP), chuẩn hoá về $[0,1]$ và ghép theo hướng thành vector $50p$.
+  Cách này tránh phụ thuộc vào nội dung payload và giữ được thông tin ở mức gói.
+  \item \textbf{Đồ thị luồng:} nút là $(\mathrm{IP},\mathrm{port})$ không có đặc trưng; cạnh
+  là luồng và mang vector $50p$. Nhờ vậy cấu trúc tương tác giữa các host/port được đưa vào
+  mô hình.
+  \item \textbf{Graph transformer autoencoder + detector:} encoder attention trên line graph
+  học biểu diễn cạnh; bốn detector bất thường (IForest, OCSVM, HBOS, INNE) được fit trên
+  benign và kết hợp bằng bỏ phiếu.
+\end{enumerate}
+
+Bài báo báo cáo $\tpr=99{,}04\%$ tại $\fpr=6{,}56\%$ ở $p=8$ và tuyên bố mô hình đạt
+``real-time'' với MDT $1{,}28\,\mu$s/gói. Hai con số này là động cơ để nhóm thực hiện một
+tái hiện độc lập, không dùng code của tác giả để train, mà cài lại từ mô tả và kiểm tra
+từng thành phần.
+
+\section{Câu hỏi nghiên cứu}
+
+Đồ án đặt bốn câu hỏi tương ứng bốn yêu cầu của môn học:
+
+\begin{description}[leftmargin=*]
+  \item[RQ1] Phương pháp trong bài báo được mô tả và cài đặt như thế nào? Những điểm nào
+  bài báo không nói rõ và buộc phải giả định?
+  \item[RQ2] Khi cài đặt đúng mô tả và đánh giá trên cùng dữ liệu, kết quả có tái lập được
+  không? Nếu không, khoảng cách đến từ đâu?
+  \item[RQ3] So với các công trình liên quan, GTAE-IDS có ưu/nhược điểm gì, và những tuyên
+  bố nào đứng vững trên dữ liệu đo?
+  \item[RQ4] Có thể cải thiện phương pháp bằng những thay đổi nào, với chi phí và hiệu quả
+  ra sao?
+\end{description}
+
+\section{Đóng góp của đồ án}
+
+Các đóng góp chính:
+
+\begin{itemize}[leftmargin=*]
+  \item Một pipeline tái hiện đầy đủ từ pcap đến alert, với 133 test và 428 kiểm tra
+  artefact; mọi bảng số sinh từ \code{results/*.csv}.
+  \item Một protocol thời gian sạch $T$ và một protocol \code{P\_paper} dựng lại đúng thành
+  phần test của bài báo, cho phép tách ``khó do phương pháp'' khỏi ``khó do thiết lập đánh
+  giá''.
+  \item Một cuộc rà soát mã nguồn công khai của tác giả, xác định 10 phát hiện F1--F10, trong
+  đó F9 (hướng gói tin mã hoá nhãn) giải thích được phần lớn khoảng cách $99\%$ so với
+  $4$--$12\%$.
+  \item Hai đề xuất cải tiến có đo lường (A: đơn giản hoá encoder; B: conformal early-exit)
+  và một kết quả âm có kiểm soát (P4: nút $=\mathrm{IP}$).
+  \item Một bộ kiểm tra tự động \code{verify\_report\_numbers.py} đối chiếu 168 con số trong
+  báo cáo với artefact, chống lỗi bảng cũ hoặc số liệu không nguồn.
+\end{itemize}
+
+\section{Bố cục báo cáo}
+
+Báo cáo bám theo cấu trúc của bài báo: Chương~\ref{ch:theory} trình bày cơ sở lý thuyết và
+công trình liên quan; Chương~\ref{ch:method} mô tả phương pháp GTAE-IDS; Chương~\ref{ch:repro}
+trình bày phương pháp tái hiện và thiết lập thực nghiệm; Chương~\ref{ch:results} báo cáo kết
+quả; Chương~\ref{ch:audit} đối chiếu bài báo với mã nguồn và truy vết artifact;
+Chương~\ref{ch:compare} so sánh, đánh giá ưu/nhược; Chương~\ref{ch:improve} đề xuất cải tiến;
+Chương~\ref{ch:conclusion} kết luận và nêu hạn chế. Phụ lục chứa lệnh tái lập, bảng số bổ
+sung và checklist bốn yêu cầu.

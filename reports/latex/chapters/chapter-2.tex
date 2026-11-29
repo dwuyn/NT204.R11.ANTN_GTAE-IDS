@@ -1,0 +1,148 @@
+\chapter{Phương pháp GTAE-IDS của bài báo}
+\label{ch:method}
+
+Chương này mô tả phương pháp theo đúng bài báo \cite{gtaeids2025}: đầu vào, đồ thị, encoder,
+huấn luyện, detector và giao thức đánh giá. Những điểm bài báo không nêu rõ được đánh dấu
+là giả định; chúng được kiểm chứng hoặc đo trong Chương~\ref{ch:repro}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 9mm,
+  box/.style={draw, rounded corners, align=center, minimum height=9mm, text width=2.55cm, font=\small},
+  arr/.style={-{Latex[length=2mm]}, thick}
+]
+\node[box] (pcap) {pcap\\TCP/IPv4};
+\node[box, right=of pcap] (flow) {Flows\\5-tuple};
+\node[box, right=of flow] (pkt) {25 byte/gói\\$p$ gói};
+\node[box, right=of pkt] (graph) {Graph\\$(\mathrm{IP},\mathrm{port})$};
+\node[box, below=11mm of graph] (line) {Line graph\\$K_{\max}=32$};
+\node[box, left=of line] (enc) {GTAE\\encoder};
+\node[box, left=of enc] (z) {Embedding\\$z\in\R^d$};
+\node[box, left=of z] (det) {4 detector\\+ vote};
+\draw[arr] (pcap) -- (flow);
+\draw[arr] (flow) -- (pkt);
+\draw[arr] (pkt) -- (graph);
+\draw[arr] (graph) -- (line);
+\draw[arr] (line) -- (enc);
+\draw[arr] (enc) -- (z);
+\draw[arr] (z) -- (det);
+\end{tikzpicture}
+\caption{Pipeline GTAE-IDS: từ pcap đến quyết định anomaly.}
+\label{fig:pipeline}
+\end{figure}
+
+\section{Tổng quan}
+
+Với mỗi luồng, lấy $p$ gói đầu tiên và mã hoá mỗi gói thành 25 byte. Các vector được ghép
+thành $x_e\in\R^{50p}$. Đồ thị $G$ có nút là endpoint $(\mathrm{IP},\mathrm{port})$ và cạnh
+là luồng. Encoder graph transformer chạy trên line graph để tạo embedding cạnh $z_e$; bốn
+detector được fit trên embedding của benign train; khi test, mỗi detector cho một nhãn nhị
+phân và ensemble quyết định. Hình~\ref{fig:pipeline} tóm tắt pipeline.
+
+\section{Đặc trưng và đồ thị}
+
+\subsection{Mã hoá gói}
+
+Mỗi gói được rút gọn còn 25 byte, chuẩn hoá $/255$:
+
+\begin{itemize}[leftmargin=*]
+  \item 9 byte IP: total length (2), identification (2), flags/fragment (2), TTL (1),
+  checksum (2).
+  \item 16 byte TCP: sequence (4), acknowledgment (4), data offset/flags (2), window (2),
+  checksum (2), urgent pointer (2).
+\end{itemize}
+
+Gói forward được đặt vào nửa trước của block 50 chiều, gói backward vào nửa sau. $p$ gói
+đầu tạo vector $50p$; nếu luồng ngắn hơn $p$, phần thiếu được zero-pad.
+
+\subsection{Đồ thị và line graph}
+
+Nút $v=(\mathrm{IP},\mathrm{port})$; cạnh $e=(u,v)$ là luồng. Không có node feature. Line
+graph $L(G)$ có một nút cho mỗi cạnh của $G$; hai nút kề nếu hai cạnh chia sẻ endpoint.
+Với hub bậc $D$, clique có $D(D-1)$ cạnh; bài báo không nêu giới hạn, cài đặt của nhóm dùng
+$K_{\max}=32$ láng giềng mỗi nút.
+
+\section{Kiến trúc encoder}
+
+Bảng~\ref{tab:arch} là Table~III của bài báo: số layer, số head, chiều bottleneck $d$ và
+decoder cho từng $p$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kiến trúc GTAE theo Table~III của bài báo.}
+\label{tab:arch}
+\begin{tabular}{@{}c c c c l@{}}
+\toprule
+$p$ & Layers & Heads & $d$ & Decoder hidden \\
+\midrule
+2 & 3 & 3 & 8  & 32, 64 \\
+3 & 3 & 3 & 8  & 32, 64 \\
+4 & 4 & 4 & 16 & 32, 64, 128 \\
+5 & 5 & 6 & 32 & 32, 64, 128 \\
+6 & 5 & 6 & 32 & 32, 64, 128 \\
+7 & 6 & 8 & 64 & 32, 64, 128, 256 \\
+8 & 6 & 8 & 64 & 32, 64, 128, 256 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi layer gồm multi-head attention trên line graph, residual + LayerNorm và FFN. Encoder
+nhận $x_e$, cộng LapPE (nếu dùng), chiếu vào $d$, chạy các layer và trả $z_e$. Decoder là
+MLP từ $d$ về $50p$; loss là MSE giữa reconstruction và $x_e$.
+
+\section{Huấn luyện}
+
+Bài báo dùng Adam với learning rate $10^{-3}$, 100 epoch, batch 50 subgraph. Mỗi subgraph
+được lấy bằng cách chọn seed edge rồi mở rộng 2-hop trong line graph, giới hạn 200 cạnh.
+Chỉ benign được dùng để train; không dùng nhãn tấn công.
+
+Các giả định của nhóm khi bài báo không nêu:
+
+\begin{itemize}[leftmargin=*]
+  \item định nghĩa ``epoch'' là một lượt qua 100 batch subgraph;
+  \item validation lấy 10\% train1; early stopping không dùng trong bản canonical;
+  \item LapPE $k=8$; ARPACK khởi tạo bằng vector seed để tái lập;
+  \item $K_{\max}=32$ cho line graph.
+\end{itemize}
+
+\section{Detector và bỏ phiếu}
+
+Bảng~\ref{tab:det} là Table~V: bốn detector với contamination $0{,}01$ và siêu tham số.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Siêu tham số detector theo Table~V của bài báo.}
+\label{tab:det}
+\begin{tabular}{@{}l l@{}}
+\toprule
+Detector & Cấu hình \\
+\midrule
+IForest & 150 cây, contamination $0{,}01$ \\
+OCSVM & kernel RBF, $\gamma$ auto, contamination $0{,}01$ \\
+HBOS & 20 bins, contamination $0{,}01$ \\
+INNE & 100 estimator, contamination $0{,}01$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi detector được fit trên benign train và cho score bất thường (cao = bất thường). Bài báo
+mô tả \emph{majority voting}: nhãn cuối là lớp nhận nhiều phiếu nhất. Với bốn detector, đa số
+tự nhiên là $\ge3/4$; code công khai lại dùng OR ($\ge1/4$). Đây là điểm sẽ được kiểm tra ở
+Chương~\ref{ch:audit}.
+
+\section{Giao thức đánh giá của bài báo}
+
+Bài báo coi dữ liệu là một snapshot và trộn các ngày. Với $p=8$, test có 33.228 cạnh: 5.000
+benign, 5.000 DDoS, 5.000 Hulk, 6.451 PortScan, 1.468 Heartbleed, 1.764 Infiltration và các
+lớp còn lại. TPR và FPR được báo theo từng lớp; Table~VII dùng đồ thị riêng cho từng lớp tấn
+công, còn Table~VI dùng test trộn benign + attack. MDT được báo là $1{,}28\,\mu$s/gói, chỉ
+tính phần model.
+
+\section{Tóm tắt chương}
+
+Phương pháp gồm bốn phần: feature 25 byte, đồ thị endpoint, graph transformer autoencoder và
+bốn detector. Các điểm không được bài báo mô tả rõ (sampler, $K_{\max}$, LapPE, định nghĩa
+epoch) được nhóm cố định thành giả định và kiểm tra trong chương tái hiện.

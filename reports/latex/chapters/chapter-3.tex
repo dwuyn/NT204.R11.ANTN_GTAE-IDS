@@ -1,0 +1,156 @@
+\chapter{Phương pháp tái hiện và thiết lập thực nghiệm}
+\label{ch:repro}
+
+Chương này mô tả cách nhóm cài đặt lại GTAE-IDS từ mô tả bài báo, không dùng code huấn luyện
+của tác giả. Mục tiêu là tạo một pipeline có thể kiểm chứng từng bước và tách ảnh hưởng của
+phương pháp khỏi ảnh hưởng của thiết lập đánh giá.
+
+\section{Pipeline dữ liệu}
+
+\subsection{Tách luồng}
+
+Pcap được đọc streaming bằng \code{src/parse\_pcap.py}. Mỗi gói TCP/IPv4 được kiểm tra
+Ethernet/IP/TCP, rút 25 byte và gán vào flow theo 5-tuple canonical. Flow kết thúc khi idle
+$>120$~s hoặc gặp SYN mới sau FIN/RST; FIN không kết thúc ngay để giữ các ACK teardown. Chỉ
+8 gói đầu được lưu; tổng số gói vẫn được đếm.
+
+\subsection{Gán nhãn}
+
+Nhãn được gán theo lịch CIC (cửa sổ tấn công, cặp IP attacker/victim, port) với offset đồng
+hồ đo được $-180$ phút cho CIC-IDS2017. Gói không chắc chắn nhận nhãn $-1$ (UNCERTAIN) và bị
+loại khỏi train/test. Nhãn CSV CICFlowMeter được dùng để đối chiếu chéo, không thay thế lịch.
+
+\subsection{Kiểm tra chéo}
+
+Mỗi ngày có một báo cáo QA (số flow, số gói, tỷ lệ UNCERTAIN) và một báo cáo crosscheck với
+CSV. Các bất thường được ghi lại thay vì sửa tay. Bảng~\ref{tab:data} tóm tắt dữ liệu.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Thống kê dữ liệu CIC-IDS2017 đã xử lý (pcap, flow, nhãn).}
+\label{tab:data}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Ngày & Gói (triệu) & Flow & Ghi chú \\
+\midrule
+Thứ Hai & 132,3 & 133.793 & toàn benign \\
+Thứ Ba & 851,3 & 110.550 & FTP/SSH Patator \\
+Thứ Tư & 1.048,6 & 235.778 & DoS, Heartbleed, Web \\
+Thứ Năm & 464,0 & 116.654 & Infiltration, Web \\
+Thứ Sáu & 1.245,3 & 349.256 & Bot, PortScan, DDoS \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Đồ thị và các protocol}
+
+\subsection{Protocol T (headline)}
+
+Train benign Thứ Hai: 5.000 cạnh train1 + 2.000 cạnh train2. Test gồm 5.000 benign từ Thứ
+Ba--Thứ Sáu và tối đa 5.000 cạnh mỗi lớp tấn công. Đây là protocol sạch: không có ngày nào
+xuất hiện trong cả train và test benign.
+
+\subsection{Protocol P\_paper}
+
+Để loại trừ khả năng ``kết quả âm do cách dựng test'', nhóm dựng \code{P\_paper} theo đúng
+Table~II/VII: dùng dòng CSV CICFlowMeter làm định nghĩa luồng, chọn đúng số lượng từng lớp,
+zero-pad flow ngắn, benign lấy từ Thứ Sáu. Vì benign train và test cùng ngày, \code{P\_paper}
+không leak-free; nó chỉ dùng làm cột đối chứng.
+
+\subsection{Protocol T\_fixed và R}
+
+\code{T\_fixed} giữ cùng population ($n_{\text{pkts}}\ge8$) cho mọi $p$, dùng cho đường cong
+$p$ và P1. \code{R} là random split toàn bộ ngày, dùng làm phép thử phụ.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.8cm,font=\small]
+\draw[-{Latex}] (0,0) -- (13,0) node[right]{thời gian};
+\foreach \x/\d in {1/Mon,3/Tue,5/Wed,7/Thu,9/Fri} {
+  \draw (\x,0.1) -- (\x,-0.1) node[below]{\d};
+}
+\fill[blue!15] (0.2,0.3) rectangle (2.2,1.1);
+\node at (1.2,0.7) {train benign};
+\fill[red!15] (2.8,0.3) rectangle (10.2,1.1);
+\node at (6.5,0.7) {test benign + attack};
+\draw[decorate,decoration={brace,amplitude=4pt}] (2.8,1.3) -- (10.2,1.3)
+  node[midway,above=3pt]{protocol T};
+\fill[blue!10] (0.2,-1.1) rectangle (2.2,-0.3);
+\node at (1.2,-0.7) {train1/2};
+\fill[orange!20] (8.8,-1.1) rectangle (10.2,-0.3);
+\node at (9.5,-0.7) {benign test};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (8.8,-1.3) -- (10.2,-1.3)
+  node[midway,below=3pt]{P\_paper: cùng Thứ Sáu};
+\end{tikzpicture}
+\caption{So sánh protocol T (temporal) và P\_paper (benign cùng ngày).}
+\label{fig:protocols}
+\end{figure}
+
+\section{Cài đặt mô hình và detector}
+
+Mô hình dùng \code{ARCH} đúng Table~III, LapPE $k=8$, line graph $K_{\max}=32$, sampler
+2-hop $\le200$ cạnh. Train Adam $10^{-3}$, 100 epoch, batch 50 subgraph, seed 0/1/2. Bốn
+detector dùng PyOD \cite{pyod2019} với contamination $0{,}01$; ensemble có \code{tie}
+($\ge2/4$) và \code{strict} ($\ge3/4$). Với mỗi seed, 20\% train2 được giữ làm calibration
+cho detector (không dùng test).
+
+Nhóm cũng cài các baseline cùng protocol:
+
+\begin{itemize}[leftmargin=*]
+  \item B0: detector trên vector 400-d thô, không học biểu diễn.
+  \item B1: MLP-AE nén $400\to64\to400$, không đồ thị.
+  \item B2: E-GraphSAGE-AE thay attention bằng mean aggregation, cùng độ sâu/rộng.
+  \item A2: GTAE bỏ LapPE.
+  \item A3: detector trên reconstruction error thay embedding.
+  \item A5: zero hoá TTL và hai checksum rồi train lại (header hygiene).
+  \item P4a: nút $=\mathrm{IP}$ thay $(\mathrm{IP},\mathrm{port})$.
+\end{itemize}
+
+\section{Điểm vận hành và metric}
+
+Vì paper báo $\fpr=6{,}56\%$, mọi so sánh chính đặt ngưỡng sao cho FPR trên benign test đúng
+$6{,}56\%$. Với mỗi phương pháp, nhóm báo:
+
+\begin{itemize}[leftmargin=*]
+  \item TPR/FPR tại ngưỡng riêng của detector (contamination $0{,}01$);
+  \item TPR tại FPR test $6{,}56\%$ và $1\%$ (matched);
+  \item AUROC và per-class TPR.
+\end{itemize}
+
+Cần phân biệt \emph{TPR@FPR=1\%} lấy từ ngưỡng calibration 1\% (cột \code{tpr\_at\_fpr\_1pct})
+với \emph{TPR@FPR test 1\%} (cột \code{tpr\_at\_test\_fpr\_1pct}); hai số khác nhau do dịch
+chuyển phân phối. Báo cáo dùng bản test-matched khi so sánh với paper.
+
+\section{Kiểm chứng}
+
+Ba tầng kiểm chứng:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{133 test} cho encoder, parse, label, graph, line graph, PE, model, detector,
+  leakage và P1.
+  \item \textbf{428 kiểm tra artefact} trên dữ liệu thật: khoá ngoại packet--flow, mã hoá
+  lại, nhãn, split, dựng lại đồ thị tất định.
+  \item \textbf{168 kiểm tra số trong báo cáo} (\code{verify\_report\_numbers.py}) đối chiếu
+  từng bảng với \code{results/*.csv}.
+\end{enumerate}
+
+\section{Threats to validity}
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Flow segmentation:} định nghĩa luồng của nhóm (idle 120~s, SYN sau FIN) khác
+  CICFlowMeter; vì vậy số flow và thành phần test khác paper. \code{P\_paper} giảm thiểu
+  khác biệt này nhưng không loại bỏ hoàn toàn.
+  \item \textbf{Nhãn:} lịch CIC có thể bỏ sót tấn công; Engelen được dùng làm kiểm tra độc
+  lập, không thay nhãn.
+  \item \textbf{CPU nondeterminism:} train CPU không bit-reproducible; hai lần cùng seed có
+  thể chọn epoch khác nhau. Báo cáo dùng 3 seed và std.
+  \item \textbf{Thiếu code gốc:} model của tác giả không chạy được như công bố; nhóm cài lại
+  theo mô tả, không thể đảm bảo giống từng dòng.
+\end{itemize}
+
+\section{Tóm tắt chương}
+
+Pipeline gồm parse, label, graph, train và eval; protocol $T$ là headline, \code{P\_paper} là
+đối chứng; mọi so sánh dùng FPR test matched và ba tầng kiểm chứng. Chương tiếp theo báo cáo
+kết quả.

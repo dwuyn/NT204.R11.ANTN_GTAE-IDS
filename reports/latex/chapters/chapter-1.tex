@@ -1,0 +1,173 @@
+\chapter{Cơ sở lý thuyết và công trình liên quan}
+\label{ch:theory}
+
+Chương này cung cấp nền tảng cần thiết để đọc phần phương pháp và kết quả: dữ liệu NIDS,
+cách biểu diễn lưu lượng bằng đồ thị, graph transformer autoencoder, các detector bất thường
+và lý thuyết conformal cho quyết định tuần tự. Cuối chương là so sánh định vị GTAE-IDS giữa
+các công trình liên quan.
+
+\section{Dữ liệu và bài toán NIDS}
+
+\subsection{CIC-IDS2017}
+
+CIC-IDS2017 \cite{cicids2017} gồm 5 ngày lưu lượng trên một mạng mô phỏng: Thứ Hai chỉ có
+benign; Thứ Ba có FTP-Patator và SSH-Patator; Thứ Tư có DoS (Hulk, GoldenEye, Slowhttptest,
+Slowloris), Heartbleed và Web Attack; Thứ Năm có Infiltration và Web Attack (Brute Force,
+SQL Injection, XSS); Thứ Sáu có Bot, PortScan, DDoS và một số Web Attack. Nhãn gốc được
+sinh bởi CICFlowMeter và công bố dưới dạng CSV; nhãn gói tin không có sẵn.
+
+Hai đặc điểm quan trọng cho tái hiện:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Nhãn theo thời gian:} lịch tấn công được mô tả trong tài liệu; để gán nhãn
+  gói tin cần biết offset đồng hồ của capture. Với CIC-IDS2017, offset đo được là $-180$
+  phút cho các ngày; nếu dùng 0, cửa sổ tấn công lệch và nhãn sai.
+  \item \textbf{Nhãn CSV và pcap không hoàn toàn khớp:} một số dòng CSV không có gói tương
+  ứng trong pcap (flow ngắn, capture boundary), đặc biệt Heartbleed và Infiltration. Điều
+  này giới hạn số cạnh test có thể dựng lại.
+\end{itemize}
+
+\subsection{CIC-IDS2018 và ACI-IoT-2023}
+
+CIC-IDS2018 dùng cùng khung CICFlowMeter nhưng capture lớn hơn nhiều (444,5~GiB nén). Đồ án
+chỉ dùng một ngày (16-02-2018) làm phép thử chuyển miền, với lịch tấn công riêng. ACI-IoT-2023
+\cite{aci2023} là bộ dữ liệu IoT gồm nhiều capture; đồ án chỉ dùng tập con TCP (PortScan,
+Slowloris, Dictionary Brute Force) vì pipeline được định nghĩa cho TCP/IPv4. Cả hai bộ đều
+được dùng như phép thử FPR trên benign khác ngày, không phải để so trực tiếp với các bảng
+TPR ``chỉ tấn công'' của bài báo.
+
+\subsection{Chất lượng nhãn}
+
+Engelen và cộng sự \cite{engelen2021} chỉ ra nhiều lỗi trong CIC-IDS2017: timestamp trùng,
+flow trùng, nhãn sai do công cụ. Đồ án dùng bộ nhãn Engelen như một kiểm tra độc lập ở mức
+luồng (khớp 5-tuple + timestamp), không dùng để thay thế nhãn chính. Kết quả cho thấy nhãn
+của nhóm khớp 99,5--100\% trên các luồng benign/attack đã map; khác biệt chủ yếu là các phiên
+``Attempted'' mà lịch CIC không mô tả.
+
+\section{Biểu diễn lưu lượng bằng đồ thị}
+
+\subsection{Nút, cạnh và line graph}
+
+Một luồng TCP được định danh bằng 5-tuple canonical
+$(\mathrm{srcIP},\mathrm{srcPort},\mathrm{dstIP},\mathrm{dstPort},\mathrm{TCP})$. Đồ thị
+$G=(V,E)$ có $V$ là các cặp $(\mathrm{IP},\mathrm{port})$ và $E$ là các luồng. Không có node
+feature; mỗi cạnh $e=(u,v)$ mang vector $x_e\in\R^{50p}$.
+
+Để attention chạy trên cạnh, ta dựng \emph{line graph} $L(G)$: mỗi cạnh của $G$ thành một
+nút của $L(G)$; hai nút kề nhau nếu hai cạnh tương ứng chia sẻ một endpoint trong $G$. Với
+một hub bậc $D$, line graph tạo clique $D(D-1)$ cạnh; vì vậy cần giới hạn $K_{\max}=32$
+láng giềng mỗi nút để tránh bùng nổ bộ nhớ.
+
+\subsection{Đặc trưng 25 byte}
+
+Mỗi gói TCP/IPv4 được rút gọn còn 25 byte: 9 byte từ IP header (total length, identification,
+flags/fragment, TTL, checksum) và 16 byte từ TCP header (sequence, acknowledgment,
+data offset/flags, window, checksum, urgent pointer). Các byte được chia $255$ và đặt vào
+nửa trước (forward) hoặc nửa sau (backward) của block $50$ chiều; $p$ gói đầu ghép thành
+vector $50p$. Địa chỉ IP, port và protocol bị loại bỏ để tránh rò rỉ định danh.
+
+\section{Graph transformer và autoencoder}
+
+\subsection{Self-attention trên cạnh}
+
+Với biểu diễn cạnh $h_e^{(\ell)}$, layer $\ell$ tính:
+
+\begin{align}
+  q_e &= W_Q h_e, \quad k_e = W_K h_e, \quad v_e = W_V h_e, \\
+  \alpha_{e,f} &= \frac{\exp\left(\langle q_e, k_f\rangle / \sqrt{d_k}\right)}
+                        {\sum_{f'\in\mathcal{N}(e)}\exp\left(\langle q_e, k_{f'}\rangle / \sqrt{d_k}\right)}, \\
+  \tilde{h}_e &= \sum_{f\in\mathcal{N}(e)} \alpha_{e,f} v_f, \\
+  h_e^{(\ell+1)} &= \mathrm{LN}\left(h_e^{(\ell)} + \mathrm{FFN}(\tilde{h}_e)\right),
+\end{align}
+
+trong đó $\mathcal{N}(e)$ là láng giềng của cạnh $e$ trong line graph. Trong cài đặt của
+bài báo, mỗi head có chiều $d_k=d$ và $d$ là bottleneck; decoder là MLP từ $d$ về $50p$.
+
+\subsection{Laplacian positional encoding}
+
+LapPE cung cấp thông tin toàn cục về vị trí của nút trong đồ thị. Với ma trận Laplacian
+$L=D-A$, vector riêng nhỏ nhất $u_1,\ldots,u_k$ được dùng làm node PE; edge PE là tổng
+$\phi_u+\phi_v$ của hai endpoint. Trong cài đặt, $k=8$ và vector khởi tạo ARPACK được seed
+để tái lập.
+
+\subsection{Các biến thể GNN liên quan}
+
+\textbf{E-GraphSAGE} \cite{egraphsage2022} dùng mean aggregation thay attention, phù hợp với
+đồ thị lớn và ổn định hơn. \textbf{E-ResGAT} \cite{eresgat2021} thêm residual cho GAT.
+\textbf{Anomal-E} \cite{anomale2022} dùng DGI self-supervised trên đồ thị rồi detector cổ
+điển. \textbf{GraphIDS} \cite{graphids2025} dùng masked autoencoder và học biểu diễn end-to-end.
+\textbf{GraphMAE} \cite{graphmae2022} là masked graph autoencoder tổng quát, gợi ý cho hướng
+P5 của đồ án.
+
+\section{Detector bất thường}
+
+Bốn detector được dùng trong bài báo:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{IForest} \cite{iforest2008}: ensemble isolation tree; điểm bất thường là độ
+  sâu trung bình để cô lập mẫu.
+  \item \textbf{OCSVM} \cite{ocsvm2014}: one-class SVM với kernel RBF, học biên bao quanh
+  benign.
+  \item \textbf{HBOS} \cite{hbos2012}: histogram theo từng chiều; điểm bất thường là log
+  likelihood âm.
+  \item \textbf{INNE} \cite{inne2018}: isolation using nearest-neighbor ensembles, phù hợp
+  với dữ liệu nhỏ và nhiều chiều.
+\end{itemize}
+
+Mỗi detector được fit trên benign train với contamination $\nu$; prediction là nhị phân.
+Bài báo mô tả majority voting nhưng code công khai dùng OR ($\ge1/4$); đồ án báo cáo cả
+\code{tie} ($\ge2/4$) và \code{strict} ($\ge3/4$) để tách ảnh hưởng của luật.
+
+\section{Conformal prediction và early-exit}
+
+Với một điểm calibration benign, conformal p-value của mẫu mới là
+\begin{equation}
+  p(x) = \frac{1 + \#\{i: s_i \ge s(x)\}}{n+1},
+\end{equation}
+trong đó $s$ là anomaly score. Nếu p-value $\le\alpha$, ta bác giả thuyết ``mẫu là benign''
+với mức ý nghĩa $\alpha$; nhờ vậy FPR được kiểm soát theo lý thuyết nếu dữ liệu exchangeable.
+
+Với bốn detector, có hai cách kết hợp:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Bonferroni:} kiểm định từng detector ở mức $\alpha/4$ rồi bác nếu có ít nhất
+  một p-value đủ nhỏ. Cách này bảo thủ nhưng kiểm soát FPR.
+  \item \textbf{Fisher:} kết hợp p-value qua $X=-2\sum\log p_i\sim\chi^2_{2k}$; mạnh hơn
+  nhưng giả định độc lập, thường bị vượt FPR khi các detector tương quan.
+\end{itemize}
+
+Early-exit kiểm tra tuần tự theo $p=2,3,\ldots,8$: nếu tín hiệu đủ mạnh ở $p$ nhỏ, dừng và
+alert; nếu không, chờ thêm gói. Chỉ số đánh giá là APD (average packets to decision) và
+tỉ lệ attack được quyết định trước $p=8$.
+
+\section{Định vị GTAE-IDS giữa các công trình}
+
+Bảng~\ref{tab:related} tóm tắt các hướng tiếp cận. GTAE-IDS là bài duy nhất trong nhóm kết
+hợp packet-level, đồ thị và không giám sát; đổi lại, các baseline trong bài báo không được
+đo trong cùng điều kiện.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Định vị GTAE-IDS giữa các công trình liên quan.}
+\label{tab:related}
+\begin{tabularx}{\linewidth}{@{}l l l l l X@{}}
+\toprule
+Bài & Đầu vào & Đồ thị & Học & Zero-day & Điểm khác chính \\
+\midrule
+GTAE-IDS \cite{gtaeids2025} & 25B header $\times p$ & Có & One-class AE & Có & - \\
+SPIN-IDS \cite{spinids2025} & Header + payload & Không & Supervised & Không & Cần nhãn, ảnh 2D \\
+PBCNN \cite{pbcnn2021} & Byte thô cả luồng & Không & Supervised & Không & Cần cả luồng \\
+E-GraphSAGE \cite{egraphsage2022} & NetFlow & Có & Supervised & Không & Mean aggregation \\
+Anomal-E \cite{anomale2022} & NetFlow & Có & Self-supervised & Có & DGI + detector \\
+GraphIDS \cite{graphids2025} & NetFlow & Có & Self-supervised & Có & Masked AE \\
+Kitsune \cite{kitsune2018} & Thống kê gói & Không & Online AE & Có & Streaming nhẹ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Tóm tắt chương}
+
+Chương này đã trình bày dữ liệu, biểu diễn đồ thị, graph transformer, detector và conformal
+prediction. Chương tiếp theo mô tả chính xác phương pháp GTAE-IDS mà bài báo đề xuất, làm cơ
+sở cho phần tái hiện.

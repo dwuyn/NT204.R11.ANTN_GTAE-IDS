@@ -4,6 +4,10 @@
 
 **Nhóm 8:** Đinh Quốc Thịnh (24521675) · Lê Xuân Nguyên (24520021) · Trần Đình Nguyên (24521208).
 
+**Báo cáo nộp:**
+- `reports/GTAE-IDS_Nhom8_BaoCao_LaTeX.pdf` - bản LaTeX 50 trang (template SVUIT, khuyến nghị nộp).
+- `reports/GTAE-IDS_Nhom8_BaoCao.pdf` - bản Markdown/Pandoc 24 trang (bản cũ, giữ để đối chiếu).
+
 **Bài báo nghiên cứu (paper neo):**
 > J. Ghadermazi, S. Hore, A. Shah, N. D. Bastian, *"GTAE-IDS: Graph Transformer-Based Autoencoder Framework for Real-Time Network Intrusion Detection,"* **IEEE Transactions on Information Forensics and Security (TIFS)**, vol. 20, pp. 4026-4041, 2025. DOI: `10.1109/TIFS.2025.3557741`.
 
@@ -19,7 +23,7 @@
 | Đề xuất cải tiến | (A) encoder mean aggregation / bỏ LapPE; (B) P1 conformal fusion + early-exit | Ch.7, `reports/P1.md` |
 
 ### Phát hiện chính
-1. **Không tái lập được 99,04% TPR @ 6,56% FPR.**
+1. **Không tái lập được 99,04% TPR @ 6,56% FPR bằng cài đặt đúng.** Con số này chỉ tái lập được khi tạo lại artifact hướng của tác giả (`T`: 99,22% @ 6,66%).
    - Protocol `T` (train Monday benign, test Tue-Fri): TPR **4,18 ± 4,30%** @ FPR **2,79 ± 1,40%**, AUROC **0,594 ± 0,106**.
    - `P_paper` (đúng thành phần test của Table II/VII, đúng luật OR của code tác giả): **3,25%** TPR tại cùng FPR 6,56%.
 2. **Mâu thuẫn kiểm chứng được giữa bài báo, code và CSV của tác giả** (`docs/REPRO_AUDIT.md` §5):

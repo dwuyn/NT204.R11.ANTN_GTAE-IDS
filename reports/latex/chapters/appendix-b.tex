@@ -1,0 +1,89 @@
+\chapter{Số liệu bổ sung và checklist}
+\label{app:extra}
+
+\section{Thành phần test: paper và \code{P\_paper}}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Table~II/VII (paper) và \code{P\_paper} ở $p=8$.}
+\label{tab:counts}
+\begin{tabular}{@{}l r r r r r r@{}}
+\toprule
+Tập & Cạnh & Nút & Benign & PortScan & Heartbleed & Infiltration \\
+\midrule
+Paper & 33.228 & 40.744 & 5.000 & 6.451 & 1.468 & 1.764 \\
+\code{P\_paper} & 30.041 & 22.328 & 5.000 & 6.451 & 11 & 34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thiếu 3.187 cạnh do hai lớp Heartbleed/Infiltration không đủ dòng CSV khớp pcap. Không có dòng
+nào được sinh thêm.
+
+\section{A3 theo $p$}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{A3 reconstruction-error so với M1.}
+\label{tab:a3}
+\begin{tabular}{@{}c c c c@{}}
+\toprule
+$p$ & M1 TPR/FPR & A3 TPR/FPR & A3 AUROC \\
+\midrule
+2 & 3,30/2,89\% & 6,23/6,31\% & 0,425 \\
+4 & 8,56/2,94\% & 12,15/3,51\% & 0,519 \\
+8 & 4,18/2,79\% & 6,01/2,07\% & 0,649 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Checklist bốn yêu cầu}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đối chiếu bốn yêu cầu của đồ án.}
+\label{tab:req}
+\begin{tabularx}{\linewidth}{@{}c X c@{}}
+\toprule
+\# & Yêu cầu & Trạng thái \\
+\midrule
+1 & Tìm hiểu vấn đề và phương pháp của bài báo & Đầy đủ (Ch.~1--2) \\
+2 & Thực hiện phương pháp và đánh giá kết quả & Đầy đủ (Ch.~3--5) \\
+2b & Tái lập đúng số liệu paper & Có điều kiện: 99,22\% @ 6,66\% với artifact; cài đặt đúng 3,25--20,34\% @ 6,56\% \\
+3 & So sánh, đánh giá ưu/nhược với bài khác & Đầy đủ (Ch.~6, Phụ lục B) \\
+4 & Đề xuất giải pháp cải thiện & Đầy đủ (Ch.~7; A/B/A+B/P4a) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiểm chứng tự động}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Các tầng kiểm chứng của đồ án.}
+\label{tab:checks}
+\begin{tabular}{@{}l l r@{}}
+\toprule
+Tầng & Công cụ & Kết quả \\
+\midrule
+Unit/integration & \code{pytest -q} & 133 pass \\
+Artefact & \code{audit\_artifacts.py} & 428/428 \\
+Số trong báo cáo & \code{verify\_report\_numbers.py} & 168/168 \\
+Demo & \code{demo/run\_demo.sh} & chạy được, TPR 10\%, FPR 5\% (40 flow) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Hạn chế}
+
+\begin{itemize}[leftmargin=*]
+  \item \code{.pkl} gốc không công khai: F9 ở mức code + khớp số.
+  \item P4b không chạy theo cổng; không có kết quả node features.
+  \item HBOS khác phiên bản pyod trong mô phỏng artifact.
+  \item 99,04\% chỉ tái lập với artifact hướng; cài đặt đúng dừng ở 3,25--20,34\% @ 6,56\%.
+  \item Các bảng published khác là nguồn thứ cấp, khác protocol.
+\end{itemize}

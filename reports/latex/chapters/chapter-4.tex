@@ -1,0 +1,261 @@
+\chapter{Kết quả thực nghiệm}
+\label{ch:results}
+
+Chương này báo cáo kết quả tái hiện và các thí nghiệm bổ sung. Mọi số liệu lấy từ
+\code{results/*.csv}; ngưỡng so sánh chính là FPR test $6{,}56\%$ (điểm vận hành của paper)
+và FPR test $1\%$ (vùng vận hành thấp).
+
+\section{Kết quả chính ở $p=8$}
+
+Bảng~\ref{tab:main} là kết quả protocol $T$ (3 seed) và protocol \code{P\_paper}. Paper báo
+$\tpr=99{,}04\%$ tại $\fpr=6{,}56\%$; M1 sạch đạt $4{,}18\%$ tại $\fpr=2{,}79\%$, và
+$11{,}54\%$ khi hạ ngưỡng xuống đúng FPR $6{,}56\%$. \code{P\_paper} dựng đúng thành phần
+test của paper nhưng chỉ đạt $3{,}25\%$ tại cùng FPR.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Kết quả chính ở $p=8$, protocol $T$ (mean $\pm$ std 3 seed) và \code{P\_paper}.}
+\label{tab:main}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Cấu hình & TPR & FPR & TPR @FPR 6,56\% & AUROC \\
+\midrule
+Paper Table VI & 99,04\% & 6,56\% & - & - \\
+M1 GTAE (tie) & 4,18 $\pm$ 4,30\% & 2,79 $\pm$ 1,40\% & 11,54\% & 0,594 $\pm$ 0,106 \\
+M1, chỉ INNE & 8,69 $\pm$ 12,30\% & 1,84 $\pm$ 1,37\% & - & 0,578 $\pm$ 0,116 \\
+\code{P\_paper} (OR) & 3,25\% & 6,56\% & 3,25\% & 0,478 \\
+\code{P\_paper}, chỉ INNE & 8,31\% & 6,56\% & 8,31\% & 0,590 \\
+\code{T} @ FPR 6,56\% & 11,54\% & 6,56\% & 11,54\% & 0,594 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Khoảng cách không thể giải thích bằng ``chọn sai test set'': ngay khi dựng đúng Table~II/VII,
+TPR vẫn thấp hơn paper $30$ lần. Ba seed của M1 có AUROC $0{,}705/0{,}581/0{,}495$; seed kém
+nhất gần như ngẫu nhiên, cho thấy biểu diễn chưa ổn định.
+
+\section{Đường cong theo $p$}
+
+Bảng~\ref{tab:pcurve} là kết quả 7 seed mỗi $p$ (3 canonical + 4 bổ sung). AUROC tăng từ
+$0{,}499$ ở $p=2$ lên đỉnh $0{,}774$ ở $p=6$, rồi giảm còn $0{,}663$ ở $p=8$; TPR cũng không
+đơn điệu. Vì vậy tiêu chí ``TPR tăng theo $p$'' không đạt, kể cả với 7 seed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Đường cong $p$ với 7 seed (protocol $T$, ensemble tie).}
+\label{tab:pcurve}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+$p$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+TPR (\%) & 2,99 & 7,31 & 9,29 & 8,82 & 9,21 & 4,43 & 7,63 \\
+AUROC & 0,499 & 0,494 & 0,597 & 0,680 & \textbf{0,774} & 0,709 & 0,663 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+So trực tiếp với Table~VI ở cùng FPR $6{,}56\%$ (Bảng~\ref{tab:pcmp}) cho thấy paper tăng
+đơn điệu $84{,}47\to99{,}04$, còn nhóm dao động $8{,}37$--$33{,}77$ và đỉnh ở $p=6$; khoảng
+cách TPR ở $p=8$ là $8{,}6$ lần với $T$ và $30$ lần với \code{P\_paper}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{So sánh Table~VI ở FPR test $6{,}56\%$.}
+\label{tab:pcmp}
+\begin{tabular}{@{}l c c c c c c c@{}}
+\toprule
+$p$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 \\
+\midrule
+Paper TPR (\%) & 84,47 & 91,02 & 94,72 & 97,16 & 98,44 & 98,72 & 99,04 \\
+$T$ TPR (\%) & 10,22 & 8,37 & 19,67 & 11,48 & 33,77 & 19,99 & 11,54 \\
+\code{P\_paper} TPR (\%) & 3,79 & 12,47 & 5,36 & 1,10 & 5,40 & 26,77 & 3,25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Per-class và \code{P\_paper}}
+
+Bảng~\ref{tab:perclass} so từng lớp với Table~VII. Cột ``nhóm'' là \code{P\_paper} dùng
+luật OR của code tác giả, tại contamination đã chọn (calib FPR $\approx6{,}56\%$). Không lớp
+nào đạt $99\%$; lớp cao nhất là Heartbleed $33{,}33\%$ nhưng chỉ có 11 cạnh, không đủ để kết
+luận.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Per-class $p=8$: paper Table~VII và \code{P\_paper} (OR).}
+\label{tab:perclass}
+\begin{tabular}{@{}l c c@{}}
+\toprule
+Lớp & Paper & Nhóm (OR) \\
+\midrule
+DoS Hulk & 98,74 & 7,57 \\
+DoS GoldenEye & 99,08 & 7,65 \\
+DoS Slowhttptest & 99,79 & 6,43 \\
+DoS Slowloris & 99,60 & 8,55 \\
+PortScan & 98,50 & 28,56 \\
+DDoS & 99,34 & 9,23 \\
+FTP-Patator & 98,85 & 6,32 \\
+SSH-Patator & 98,86 & 5,52 \\
+Web Attack -- Brute Force & 99,29 & 5,71 \\
+Heartbleed & 99,52 & 33,33 ($n=11$) \\
+Infiltration & 99,83 & 0,98 ($n=34$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Hai lớp Heartbleed/Infiltration \textbf{không thể dựng lại đủ}: CSV công khai chỉ có 11 dòng
+Heartbleed và 36 dòng Infiltration là TCP, trong đó 11 và 34 dòng khớp gói trong pcap. Paper
+báo 1.468 và 1.764 cạnh; chênh lệch 3.187 cạnh không thể tái tạo từ dữ liệu công khai. Đây là
+giới hạn của artefact, không phải lựa chọn của nhóm.
+
+\section{Baseline và ablation cùng protocol}
+
+Bảng~\ref{tab:baselines} đặt M1 cạnh các baseline cùng protocol. Hai kết quả quan trọng:
+(1)~B0 (raw 400-d, không học) có AUROC $0{,}698$ và TPR $18{,}78\%$ tại FPR $6{,}56\%$, cao
+hơn M1; (2)~B2 (mean aggregation) đạt AUROC $0{,}689$ và TPR $16{,}27\%$, cũng cao hơn M1.
+Tức graph attention và LapPE không phải nguồn tín hiệu chính.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Baseline/ablation $p=8$, protocol $T$, 3 seed.}
+\label{tab:baselines}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Phương pháp & TPR & FPR & TPR @FPR 6,56\% & AUROC \\
+\midrule
+M1 GTAE & 4,18\% & 2,79\% & 11,54\% & 0,594 \\
+B0 raw & 0,50\% & 1,22\% & 18,78\% & 0,698 \\
+B1 MLP-AE & 6,29\% & 2,29\% & - & 0,595 \\
+B2 E-GraphSAGE-AE & 9,78\% & 1,81\% & 16,27\% & 0,689 \\
+A2 bỏ LapPE & 6,36\% & 1,23\% & 20,34\% & 0,682 \\
+A3 recon error & 6,01\% & 2,07\% & - & 0,649 \\
+A5 header hygiene & 2,83\% & 2,33\% & - & 0,675 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A5 zero hoá TTL và checksum rồi train lại cho AUROC $0{,}675$, cao hơn M1 $0{,}594$; vậy các
+byte phụ thuộc địa chỉ/đường đi không phải nguồn tách chính. A3 (reconstruction error) cũng
+không vượt B0. Các kết quả này định hình đề xuất cải tiến ở Chương~\ref{ch:improve}.
+
+\section{Chuyển miền: CIC-IDS2018 và ACI-IoT-2023}
+
+Bảng~\ref{tab:cross} là kết quả trên hai bộ ngoài. Paper báo $98{,}74\%$ cho 2018 và
+$98{,}21\%$ cho ACI, nhưng test của paper \textbf{chỉ có tấn công}, không có benign để tính
+FPR. Nhóm thêm benign để đo FPR thật; TPR giảm còn $5{,}99\%$ (2018) và $1{,}69\%$ (ACI).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Chuyển miền, $p=8$, protocol một ngày/khác ngày.}
+\label{tab:cross}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+Bộ & Paper TPR & Nhóm TPR & Nhóm FPR & AUROC \\
+\midrule
+CIC-IDS2018 (một ngày, Hulk) & 98,74\% & 5,99\% & 1,52\% & 0,764 \\
+ACI-IoT-2023 (benign khác ngày) & 98,21\% & 1,69\% & 1,11\% & 0,536 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Per-class ACI ở $p=8$: PortScan $2{,}66\%$, Slowloris $1{,}76\%$, Dictionary $0{,}66\%$;
+paper Table~IX báo $99{,}67\%$ và $99{,}56\%$ cho hai lớp đầu. Khoảng cách $97$ pp không thể
+do một detector; nó phản ánh khác biệt dữ liệu/protocol và việc paper không đo FPR.
+
+\section{Độ trễ}
+
+Bảng~\ref{tab:latency} là chi phí end-to-end trên replay Thứ Sáu (349.256 flow, đo mỗi flow
+thứ 100). Detector và line graph chiếm phần lớn thời gian; model chỉ khoảng $11\%$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Độ trễ $p=8$, no-PE, replay Thứ Sáu; $\mu$s/flow.}
+\label{tab:latency}
+\begin{tabular}{@{}l r r r@{}}
+\toprule
+Stage & mean & p50 & p95 \\
+\midrule
+Graph & 115,1 & 64,7 & 493,6 \\
+Line graph & 72.389,1 & 6.263,0 & 448.377,4 \\
+PE & 0,3 & 0,2 & 0,6 \\
+Forward & 13.298,5 & 2.759,0 & 90.746,6 \\
+Detector & 36.344,5 & 36.022,8 & 39.336,0 \\
+\textbf{Total} & \textbf{122.177,8} & 47.975,2 & 488.013,6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Throughput replay $512{,}6$ flow/s nhưng detect chỉ $8{,}2$ flow/s, thấp hơn lưu lượng đến
+$12{,}1$ flow/s. Model-only của nhóm là $1.663\,\mu$s/gói, so với $1{,}28\,\mu$s/gói của
+paper; con số của paper chỉ tính model, không tính parse/line graph/detector.
+
+\section{Đề xuất P1: conformal + early-exit}
+
+Bảng~\ref{tab:p1} là kết quả P1 trên \code{T\_fixed}, calibration 40\% (800 flow). Bonferroni
+giữ FPR thực đo $\le\alpha$ nhưng TPR tăng ít; Fisher có TPR cao nhưng FPR vượt xa $\alpha$
+do bốn detector tương quan.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{P1, mean 3 seed, calibration 40\%.}
+\label{tab:p1}
+\begin{tabular}{@{}c l c c c c c@{}}
+\toprule
+$\alpha$ & Fusion & TPR & FPR & APD attack & Early exit & AUROC \\
+\midrule
+0,01 & Bonferroni & 0,00\% & 0,00\% & 8,00 & 0,0\% & 0,662 \\
+0,05 & Bonferroni & 8,95\% & 3,64\% & 7,75 & 7,7\% & 0,662 \\
+0,10 & Bonferroni & 14,11\% & 5,78\% & 7,56 & 13,2\% & 0,662 \\
+0,01 & Fisher & 42,46\% & 13,57\% & 6,44 & 41,6\% & 0,639 \\
+0,05 & Fisher & 47,53\% & 18,86\% & 6,24 & 47,0\% & 0,639 \\
+0,10 & Fisher & 49,33\% & 22,96\% & 6,16 & 48,6\% & 0,639 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Tại FPR $1\%$, Bonferroni đạt $0\%$ và Fisher $2{,}77\%$, đều thấp hơn M1 $3{,}65\%$ (ngưỡng
+calibration) hoặc $2{,}79\%$ (test-matched). Vì vậy P1 là cải thiện tầng quyết định ở vùng
+FPR trung bình, không phải ở vùng FPR thấp.
+
+\section{Kết hợp A+B và P4a}
+
+Bảng~\ref{tab:ab} là P1 trên encoder B2 (3 bước $p=2/4/8$), so với P1 trên M1 cùng bước.
+A+B đạt $18{,}52\%$ tại FPR $6{,}93\%$ ($\alpha=0{,}10$), nhưng chỉ hơn B đơn lẻ $2{,}4$ pp
+ở $\alpha=0{,}05$; tại FPR $1\%$ vẫn $0\%$.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{A+B: P1 trên B2 so với P1 trên M1, 3 bước.}
+\label{tab:ab}
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Cấu hình & $\alpha$ & TPR & FPR & APD & AUROC fusion \\
+\midrule
+M1 + P1 & 0,05 & 12,13\% & 5,17\% & 7,57 & 0,604 \\
+M1 + P1 & 0,10 & 19,40\% & 7,53\% & 7,34 & 0,604 \\
+B2 + P1 & 0,05 & 14,49\% & 4,76\% & 7,72 & 0,662 \\
+B2 + P1 & 0,10 & 18,52\% & 6,93\% & 7,59 & 0,662 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+P4a (nút $=\mathrm{IP}$) là kết quả âm: AUROC $0{,}536$, TPR $12{,}99\%$ tại FPR $6{,}56\%$,
+$0{,}05\%$ tại $1\%$. Cổng đặt trước yêu cầu $\ge0{,}719$ AUROC và $\ge8{,}40\%$ TPR@1\%, nên
+P4b (node features) không được chạy. Điều này cho thấy port identity mang thông tin; gộp port
+làm mất tín hiệu.
+
+\section{Tóm tắt chương}
+
+Kết quả chính: M1 sạch $4{,}18\%$ @ $2{,}79\%$; tại FPR $6{,}56\%$ là $11{,}54\%$; \code{P\_paper}
+$3{,}25\%$. Không cấu hình sạch nào tiến gần $99\%$. Các baseline cho thấy attention/PE không
+phải nguồn tín hiệu; P1 cải thiện vừa phải; P4a thất bại. Chương tiếp theo truy vết vì sao
+$99\%$ lại xuất hiện trong artefact của tác giả.
