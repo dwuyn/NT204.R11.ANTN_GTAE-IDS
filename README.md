@@ -76,8 +76,9 @@ ids-proj/
 │   ├── processed/         # Parquet gói tin và luồng đã gán nhãn
 │   └── graphs/            # Đồ thị NumPy cho Protocol T, R và T_fixed (p=2..8)
 ├── demo/
-│   ├── run_demo.py        # Demo tương tác dòng lệnh thời gian thực
-│   └── run_demo.sh        # Script 1 lệnh khởi chạy demo
+│   ├── run_paper_demo.py  # Demo hệ thống paper: GTAE + 4 detector + vote
+│   ├── run_demo.py        # Demo P1: conformal + early-exit
+│   └── run_demo.sh        # Script 1 lệnh khởi chạy demo P1
 ├── docs/
 │   ├── GTAE-IDS_Research_docs.md  # Tài liệu kỹ thuật chi tiết
 │   ├── REPRO_AUDIT.md     # Báo cáo rà soát và mổ xẻ mã nguồn gốc
@@ -149,4 +150,5 @@ PYTHONPATH=. python scripts/eval_baselines_p1.py --p1-only \
 ### 4.5 Chạy Demo 5 phút
 ```bash
 ./demo/run_demo.sh
+PYTHONPATH=. .venv/bin/python demo/run_paper_demo.py --samples 10
 ```
