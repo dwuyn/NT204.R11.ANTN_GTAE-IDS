@@ -28,3 +28,12 @@ kaggle_upload*/
 
 # local checkpoint archives
 artifacts/
+
+# internal planning/working notes (kept locally; not part of the submission)
+docs/WORK_PLAN.md
+docs/REMAINING_PLAN.md
+docs/DECISIONS.md
+docs/DEMO_SCRIPT.md
+
+# third-party reference PDFs (downloaded, not redistributed)
+docs/related/
