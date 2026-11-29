@@ -4,7 +4,7 @@
 
 ---
 
-**Môn học:** Nghiên cứu Hệ thống Phát hiện & Ngăn ngừa Xâm nhập (NT204.R11.ANTN)
+**Môn học:** Hệ thống tìm kiếm, phát hiện và ngăn ngừa xâm nhập (NT204.R11.ANTN)
 
 **Nhóm:** 8
 

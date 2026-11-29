@@ -1,6 +1,6 @@
 # NT204.R11.ANTN - Tái hiện, Phản biện và Cải tiến GTAE-IDS
 
-Đồ án môn học **Nghiên cứu Hệ thống Phát hiện & Ngăn ngừa Xâm nhập** (NT204.R11.ANTN) - Khoa Mạng máy tính & Truyền thông, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
+Đồ án môn học **Hệ thống tìm kiếm, phát hiện và ngăn ngừa xâm nhập** (NT204.R11.ANTN) - Khoa Mạng máy tính & Truyền thông, Trường Đại học Công nghệ Thông tin, ĐHQG-HCM.
 
 **Nhóm 8:** Đinh Quốc Thịnh (24521675) · Lê Xuân Nguyên (24520021) · Trần Đình Nguyên (24521208).
 

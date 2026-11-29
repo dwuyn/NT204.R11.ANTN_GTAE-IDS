@@ -21,8 +21,10 @@
 \newcommand{\uniname}[1]{\renewcommand{\@uniname}{#1}}
 \newcommand{\@deptname}{}
 \newcommand{\deptname}[1]{\renewcommand{\@deptname}{#1}}
-\newcommand{\@reporttype}{ĐỒ ÁN CHUYÊN NGÀNH}
+\newcommand{\@reporttype}{ĐỒ ÁN MÔN HỌC}
 \newcommand{\reporttype}[1]{\renewcommand{\@reporttype}{#1}}
+\newcommand{\@coursename}{}
+\newcommand{\coursename}[1]{\renewcommand{\@coursename}{#1}}
 \newcommand{\@stumajor}{}
 \newcommand{\stumajor}[1]{\renewcommand{\@stumajor}{#1}}
 \renewcommand{\@title}{}
@@ -107,7 +109,8 @@
     \vfill
     \uppercase{\@stunamewithid}
     \vfill
-    \uppercase{\@reporttype}
+    \uppercase{\@reporttype} \\
+    {\normalsize\mdseries Môn học: \@coursename} \\
     \vfill
     {\Large{\parbox[c]{0.8\linewidth}{\centering\@title}}} \\
     \vfill
