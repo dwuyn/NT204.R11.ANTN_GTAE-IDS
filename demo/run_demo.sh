@@ -12,4 +12,4 @@ echo " GTAE-IDS Demo: P1 Calibrated Early-Exit Anomaly Detection (NT204.R11)"
 echo "=========================================================================="
 echo ""
 echo "[*] Kích hoạt môi trường và chạy pipeline mô phỏng..."
-PYTHONPATH=. .venv/bin/python demo/run_demo.py --samples 30 --alpha 0.05 --seed 0
+PYTHONPATH=. .venv/bin/python demo/run_demo.py --samples 40 --alpha 0.05 --seed 0

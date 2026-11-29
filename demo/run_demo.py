@@ -25,11 +25,11 @@ def format_row(cols: list[str], widths: list[int]) -> str:
     return " | ".join(c.ljust(w)[:w] for c, w in zip(cols, widths))
 
 
-def run_demo(n_samples: int = 40, alpha: float = 0.05, seed: int = 0):
+def run_demo(n_samples: int = 40, alpha: float = 0.05, seed: int = 0, method: str = "bonferroni"):
     print("=" * 78)
     print("  GTAE-IDS + PROPOSAL P1: REAL-TIME SEQUENTIAL INTRUSION DETECTION DEMO")
     print("=" * 78)
-    print(f"[*] Configuration: alpha = {alpha} (conformal target FPR), sample_size = {n_samples}")
+    print(f"[*] Configuration: alpha = {alpha} (conformal target FPR), method = {method}, sample_size = {n_samples}")
     print("[*] Loading GTAE models and fixed-population evaluation graphs (T_fixed)...")
 
     device = torch.device("cpu")
@@ -68,10 +68,12 @@ def run_demo(n_samples: int = 40, alpha: float = 0.05, seed: int = 0):
         z_train = embed_graph(model, train2, device, k_max=32, use_pe=use_pe, seed=seed)
         z_test = embed_graph(model, test, device, k_max=32, use_pe=use_pe, seed=seed)
 
-        # 20% calibration split
-        n_calib = int(len(z_train) * 0.2)
-        z_fit = z_train[n_calib:]
-        z_calib = z_train[:n_calib]
+        # 40% calibration split, same rule as the canonical P1 run. 20% (400
+        # flows) cannot reach alpha=0.05 with seven Bonferroni steps.
+        n_calib = int(len(z_train) * 0.4)
+        perm = np.random.default_rng(seed).permutation(len(z_train))
+        z_calib = z_train[perm[:n_calib]]
+        z_fit = z_train[perm[n_calib:]]
 
         detectors = build_detectors(contamination=0.01, seed=seed)
         fit_detectors(detectors, z_fit)
@@ -92,7 +94,7 @@ def run_demo(n_samples: int = 40, alpha: float = 0.05, seed: int = 0):
     print("-" * 88)
 
     # Run early exit
-    res = run_early_exit(scores_by_p, calib_scores_by_p, y_true, alpha=alpha, ps=ps)
+    res = run_early_exit(scores_by_p, calib_scores_by_p, y_true, alpha=alpha, method=method, ps=ps)
 
     for i in range(len(selected_indices)):
         fid = str(flow_ids[i])
@@ -121,13 +123,17 @@ def run_demo(n_samples: int = 40, alpha: float = 0.05, seed: int = 0):
     saved_packets_pct = max(0.0, (8.0 - res.mean_p_attack) / 8.0 * 100)
     print(f"  Latency reduction:                    {saved_packets_pct:.1f}% packet-wait time saved")
     print("=" * 78)
+    print("  NOTE: this is a small-sample terminal demo; canonical 3-seed numbers are in")
+    print("  reports/P1.md (Bonferroni alpha=0.05: TPR 8.95%, FPR 3.64%).")
+    print("=" * 78)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run GTAE-IDS Early-Exit Demo")
-    parser.add_argument("--samples", type=int, default=30, help="Number of demo flows")
+    parser.add_argument("--samples", type=int, default=40, help="Number of demo flows")
     parser.add_argument("--alpha", type=float, default=0.05, help="Target FPR budget")
     parser.add_argument("--seed", type=int, default=0, help="Random seed")
+    parser.add_argument("--method", default="bonferroni", choices=["bonferroni", "fisher"], help="Conformal fusion")
     args = parser.parse_args()
 
-    run_demo(n_samples=args.samples, alpha=args.alpha, seed=args.seed)
+    run_demo(n_samples=args.samples, alpha=args.alpha, seed=args.seed, method=args.method)
