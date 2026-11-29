@@ -41,7 +41,12 @@ CSV công khai chỉ có 11 dòng Heartbleed và 36 dòng Infiltration là TCP; 
 11 và 34. Không có dòng nào được sinh thêm; phần thiếu là giới hạn của artefact, không phải
 lỗi dựng bảng.
 
-\section{A3 theo $p$}
+\section{Ablation A3: dùng lỗi tái tạo thay embedding}
+
+A3 là biến thể dùng \emph{sai số tái tạo} (MSE giữa đầu ra decoder và đầu vào) làm điểm bất
+thường, thay vì dùng embedding $z$ như M1. Bảng dưới so A3 với M1 ở $p=2,4,8$; mục đích là
+kiểm tra liệu detector trên reconstruction error có tốt hơn detector trên embedding không.
+Cột $p$ là số gói đầu được dùng.
 
 \begin{table}[htbp]
 \centering
@@ -59,7 +64,15 @@ $p$ & M1 TPR/FPR & A3 TPR/FPR & A3 AUROC \\
 \end{tabular}
 \end{table}
 
-\section{Kiểm chứng tự động}
+Kết luận: A3 chỉ nhỉnh hơn M1 ở $p=8$ (TPR $+1{,}83$ pp, AUROC $0{,}649$ so với $0{,}594$),
+còn ở $p=2$ và $p=4$ FPR tăng mạnh. Vì vậy A3 là baseline tham khảo, không phải giải pháp.
+
+\section{Kiểm chứng kết quả: test, audit và đối chiếu số}
+
+Ba tầng kiểm chứng độc lập: (1)~kiểm thử đơn vị/tích hợp cho code; (2)~kiểm tra artefact thật
+(packet--flow, nhãn, split, dựng lại đồ thị); (3)~đối chiếu tự động từng con số trong báo cáo
+với \code{results/*.csv}. Dòng demo chỉ là smoke test với 40 flow, không phải kết quả khoa học;
+số chuẩn của P1 nằm ở Bảng~\ref{tab:p1}.
 
 \begin{table}[htbp]
 \centering
@@ -68,12 +81,12 @@ $p$ & M1 TPR/FPR & A3 TPR/FPR & A3 AUROC \\
 \label{tab:checks}
 \begin{tabular}{@{}l l r@{}}
 \toprule
-Tầng & Công cụ & Kết quả \\
+Tầng kiểm chứng & Công cụ & Kết quả \\
 \midrule
-Unit/integration & \code{pytest -q} & 133 pass \\
-Artefact & \code{audit\_artifacts.py} & 428/428 \\
-Số trong báo cáo & \code{verify\_report\_numbers.py} & 168/168 \\
-Demo & \code{demo/run\_demo.sh} & chạy được, TPR 10\%, FPR 5\% (40 flow) \\
+Kiểm thử đơn vị/tích hợp & \code{pytest -q} & 133 pass \\
+Kiểm tra artefact & \code{audit\_artifacts.py} & 428/428 \\
+Đối chiếu số trong báo cáo & \code{verify\_report\_numbers.py} & 168/168 \\
+Chạy demo (smoke test) & \code{demo/run\_demo.sh} & chạy được, TPR 10\%, FPR 5\% (40 flow) \\
 \bottomrule
 \end{tabular}
 \end{table}
