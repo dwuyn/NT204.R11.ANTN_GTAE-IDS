@@ -29,7 +29,6 @@ Yêu cầu: TeX Live với `pdflatex`, `biblatex`, `vntex` (gói tiếng Việt)
 
 ## Lưu ý trước khi nộp
 
-- Trang bìa đang để `GIẢNG VIÊN HƯỚNG DẪN` / `HỌ VÀ TÊN GIẢNG VIÊN`; điền tên giảng viên
-  vào `main.tex` nếu cần.
+- Trang bìa đã điền GVHD: Đỗ Hoàng Hiển (trong `main.tex`).
 - Nội dung số liệu bám theo `reports/report.md` và `results/*.csv`; nếu sửa số, chạy
   `python scripts/verify_report_numbers.py` trước khi build lại.

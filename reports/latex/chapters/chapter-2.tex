@@ -54,7 +54,8 @@ Mỗi gói được rút gọn còn 25 byte, chuẩn hoá $/255$:
 \end{itemize}
 
 Gói forward được đặt vào nửa trước của block 50 chiều, gói backward vào nửa sau. $p$ gói
-đầu tạo vector $50p$; nếu luồng ngắn hơn $p$, phần thiếu được zero-pad.
+đầu tạo vector $50p$. Với protocol \code{P\_paper}, luồng ngắn hơn $p$ được zero-pad; với
+$T$ và $T_{\text{fixed}}$, chỉ luồng có đủ $p$ gói mới vào đồ thị (luồng ngắn bị loại).
 
 \subsection{Đồ thị và line graph}
 

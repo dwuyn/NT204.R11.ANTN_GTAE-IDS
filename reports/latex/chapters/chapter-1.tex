@@ -85,10 +85,11 @@ bài báo, mỗi head có chiều $d_k=d$ và $d$ là bottleneck; decoder là ML
 
 \subsection{Laplacian positional encoding}
 
-LapPE \cite{dwivedi2021} cung cấp thông tin toàn cục về vị trí của nút trong đồ thị. Với ma trận Laplacian
-$L=D-A$, vector riêng nhỏ nhất $u_1,\ldots,u_k$ được dùng làm node PE; edge PE là tổng
-$\phi_u+\phi_v$ của hai endpoint. Trong cài đặt, $k=8$ và vector khởi tạo ARPACK được seed
-để tái lập.
+LapPE \cite{dwivedi2021} cung cấp thông tin toàn cục về vị trí của nút trong đồ thị. Bản cài
+đặt dùng Laplacian chuẩn hoá $L_{\text{norm}}=I-D^{-1/2}AD^{-1/2}$; các vector riêng nhỏ
+nhất $u_1,\ldots,u_k$ được dùng làm node PE, còn edge PE là tổng $\phi_u+\phi_v$ của hai
+endpoint. Trong cài đặt, $k=8$ và vector khởi tạo ARPACK được seed để tái lập. (Paper không
+nêu rõ dùng Laplacian thường $D-A$ hay chuẩn hoá.)
 
 \subsection{Các biến thể GNN liên quan}
 
